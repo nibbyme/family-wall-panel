@@ -1,17 +1,31 @@
-# Family Today Wall Panel - Working preview (adjusted for this HA install)
-# Built for Dev dashboard preview (view: Tomorrow / path: tomorrow).
-# Requires: Mushroom Cards + card-mod (already installed). No Calendar Card Pro required.
-# Language: Danish labels, Europe/Copenhagen
+# Family Today Wall Panel - Optimized landscape layout
+# Samsung Tab A8 + Fully Kiosk
+# Native calendar card (no Calendar Card Pro required)
+# Danish labels, Europe/Copenhagen
 
 title: I dag
 path: tomorrow
 icon: mdi:calendar-today
 type: sections
-max_columns: 3
+max_columns: 1
 sections:
-  # Top row: Waste warning + date/weather context
+  # Full-width top bar: date + weather + waste warning
   - type: grid
     cards:
+      - type: markdown
+        content: >-
+          {% set wd = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'][now().weekday()] %}
+          {% set mn = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][now().month - 1] %}
+          # {{ wd | capitalize }} {{ now().day }}. {{ mn }}
+          **Vejr:** {{ states('weather.openweathermap') }} · {{ state_attr('weather.openweathermap', 'temperature') }}°C
+        card_mod:
+          style: |
+            ha-card {
+              background: transparent;
+              box-shadow: none;
+              font-size: 1.4em;
+            }
+
       - type: conditional
         conditions:
           - condition: numeric_state
@@ -32,76 +46,60 @@ sections:
           card_mod:
             style: |
               ha-card {
-                background: rgba(255, 152, 0, 0.15);
+                background: rgba(255, 152, 0, 0.18);
                 border: 2px solid #ff9800;
                 border-radius: 16px;
               }
 
-      - type: markdown
-        content: >-
-          {% set wd = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'][now().weekday()] %}
-          {% set mn = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][now().month - 1] %}
-          ## {{ wd | capitalize }} {{ now().day }}. {{ mn }}
-          **Vejr:** {{ states('weather.openweathermap') }} · {{ state_attr('weather.openweathermap', 'temperature') }}°C
-        card_mod:
-          style: |
-            ha-card { background: transparent; box-shadow: none; }
-
-  # Main content: Children left, Calendar right
+  # Main row: children (left) + calendar (right, dominant)
   - type: grid
-    columns: 3
+    columns: 4
     cards:
+      # Left column: children + alerts
       - type: vertical-stack
         cards:
-          # William
           - type: custom:mushroom-template-card
             primary: William
             secondary: >-
               {% set actions = state_attr('sensor.family_day_plan', 'actions') or [] %}
               {% set ns = namespace(t='') %}
               {% for a in actions %}{% if a.kid == 'William' %}{% set ns.t = a.text %}{% endif %}{% endfor %}
-              {{ states('sensor.klarup_skole_william') }}{% if ns.t %} · Husk: {{ ns.t | truncate(40) }}{% endif %}
+              {{ states('sensor.klarup_skole_william') }}{% if ns.t %} · Husk: {{ ns.t | truncate(36) }}{% endif %}
             icon: mdi:account-child
             icon_color: green
             picture: "{{ state_attr('sensor.klarup_skole_william', 'profilePicture') }}"
-            fill_container: true
             card_mod:
               style: |
-                ha-card { border-left: 4px solid #4caf50; }
+                ha-card { border-left: 5px solid #4caf50; border-radius: 12px; }
 
-          # Valde
           - type: custom:mushroom-template-card
             primary: Valde
             secondary: >-
               {% set actions = state_attr('sensor.family_day_plan', 'actions') or [] %}
               {% set ns = namespace(t='') %}
               {% for a in actions %}{% if a.kid == 'Valde' %}{% set ns.t = a.text %}{% endif %}{% endfor %}
-              {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% if ns.t %} · Husk: {{ ns.t | truncate(40) }}{% endif %}
+              {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% if ns.t %} · Husk: {{ ns.t | truncate(36) }}{% endif %}
             icon: mdi:account-child
             icon_color: orange
             picture: "{{ state_attr('sensor.daginstitutionen_hellebaelle_valde', 'profilePicture') }}"
-            fill_container: true
             card_mod:
               style: |
-                ha-card { border-left: 4px solid #ff9800; }
+                ha-card { border-left: 5px solid #ff9800; border-radius: 12px; }
 
-          # Lilli
           - type: custom:mushroom-template-card
             primary: Lilli
             secondary: >-
               {% set actions = state_attr('sensor.family_day_plan', 'actions') or [] %}
               {% set ns = namespace(t='') %}
               {% for a in actions %}{% if a.kid == 'Lilli' %}{% set ns.t = a.text %}{% endif %}{% endfor %}
-              {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% if ns.t %} · Husk: {{ ns.t | truncate(40) }}{% endif %}
+              {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% if ns.t %} · Husk: {{ ns.t | truncate(36) }}{% endif %}
             icon: mdi:account-child
             icon_color: purple
             picture: "{{ state_attr('sensor.daginstitutionen_hellebaelle_lilli', 'profilePicture') }}"
-            fill_container: true
             card_mod:
               style: |
-                ha-card { border-left: 4px solid #9c27b0; }
+                ha-card { border-left: 5px solid #9c27b0; border-radius: 12px; }
 
-          # Aula message alert
           - type: conditional
             conditions:
               - condition: state
@@ -114,20 +112,28 @@ sections:
               icon: mdi:message-alert
               icon_color: red
 
-      # Calendar (native card; works without Calendar Card Pro)
+      # Right side: calendar (spans remaining 3 columns)
       - type: calendar
         title: I dag
-        initial_view: listWeek
+        initial_view: day
         entities:
           - calendar.sejlflodvej_50
           - calendar.affalddk_sejlflodvej_50
           - calendar.fodselsdage_william
           - calendar.fodselsdage_valde
           - calendar.fodselsdage_lilli
+        card_mod:
+          style: |
+            ha-card {
+              border-radius: 16px;
+              height: 100%;
+            }
+            .fc-view-harness {
+              min-height: 520px;
+            }
 
 # Notes:
-# - Deployed as Dev dashboard view: /dev-dashboard/tomorrow (title "Tomorrow").
-# - Replaced custom:calendar-card-pro (not installed) with native calendar card.
-# - Weather entity: weather.openweathermap (this install).
-# - HUSK text comes from sensor.family_day_plan attributes.actions (list).
-# - Skoleskema calendars intentionally excluded (too granular / lesson-level).
+# - Landscape optimized: children left, calendar dominant right
+# - initial_view: day focuses on today
+# - Waste warning only appears when next pickup is today or tomorrow
+# - Skoleskema calendars intentionally excluded
