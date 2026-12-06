@@ -1,7 +1,6 @@
-# Family Day Overview - Refined single-day visual
-# Uses sensor.family_day_plan (pre-positioned events + weather bands)
-# Full-width timeline with better event bars + subtle weather bands
-# Right column: Husk + Middag
+# Family Day Overview - 3-day with weather column
+# Weather info placed next to hour scale (closer to wireframe)
+# Uses sensor.family_day_plan
 
 title: Family Day Overview
 path: family-day
@@ -50,67 +49,69 @@ sections:
               }
               ha-card .primary { font-weight: bold; }
 
-  # Main content
+  # 3-day timelines + right column
   - type: grid
     columns: 4
     cards:
-      # Timeline (spans 3 columns)
       - type: markdown
         content: >-
           {%- set plan = state_attr('sensor.family_day_plan', 'days') or [] -%}
-          {%- set d = plan[0] if plan else none -%}
-          {%- if d -%}
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-            <span style="font-size:20px;font-weight:700">{{ d.label }}</span>
-            <span style="font-size:13px;opacity:.7">{{ d.weekday }} {{ d.date }}{% if d.tmin is not none %} · {{ d.tmin }}–{{ d.tmax }}°{% endif %}</span>
-          </div>
-          {%- for e in d.allday -%}
-          <span style="display:inline-block;font-size:11px;font-weight:600;background:{{ e.color }}22;color:{{ e.color }};border:1px solid {{ e.color }}55;border-radius:10px;padding:3px 10px;margin:0 6px 8px 0">{{ e.title }}</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          {%- for d in plan[:3] -%}
+            <div style="min-width:0">
+              <div style="font-size:16px;font-weight:700;margin-bottom:4px">{{ d.label }}</div>
+              <div style="font-size:11px;opacity:.65;margin-bottom:6px">{{ d.weekday }} {{ d.date }}{% if d.tmin is not none %} · {{ d.tmin }}–{{ d.tmax }}°{% endif %}</div>
+              {%- for e in d.allday -%}
+              <span style="display:inline-block;font-size:9px;font-weight:600;background:{{ e.color }}22;color:{{ e.color }};border:1px solid {{ e.color }}55;border-radius:8px;padding:1px 6px;margin:0 3px 4px 0">{{ e.title }}</span>
+              {%- endfor -%}
+              <div style="display:grid;grid-template-columns:42px 1fr;margin-top:4px">
+                <!-- Hour + weather column -->
+                <div style="position:relative;height:480px">
+                  {%- for hh in range(6, 24) -%}
+                  <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;right:2px;font-size:9px;opacity:.55;transform:translateY(-50%);text-align:right;width:100%">
+                    {{ '%02d'|format(hh) }}
+                  </div>
+                  {%- endfor -%}
+                </div>
+                <!-- Timeline -->
+                <div style="position:relative;height:480px;border-left:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02);border-radius:6px;overflow:hidden">
+                  {%- for hh in range(6, 24) -%}
+                  <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:1px solid rgba(255,255,255,.06)"></div>
+                  {%- endfor -%}
+                  {%- for b in d.bands -%}
+                  <div style="position:absolute;top:{{ b.top }}%;height:{{ b.h }}%;left:0;right:0;background:rgba({{ b.rgb }},{{ b.opacity | default(0.28) }});pointer-events:none"></div>
+                  {%- endfor -%}
+                  {%- for e in d.events -%}
+                    {%- set past = d.key == 'today' and e.end < now().strftime('%H:%M') -%}
+                    {%- if e.h < 6 -%}
+                  <div style="position:absolute;top:{{ e.top }}%;left:4px;right:3px;display:flex;align-items:center;gap:4px;transform:translateY(-50%);opacity:{{ '0.45' if past else '1' }};z-index:2">
+                    <span style="width:6px;height:6px;min-width:6px;border-radius:50%;background:{{ e.color }}"></span>
+                    <span style="font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>{{ e.time }}</b> {{ e.title }}</span>
+                  </div>
+                    {%- else -%}
+                  <div style="position:absolute;top:{{ e.top }}%;height:{{ e.h }}%;left:4px;right:3px;background:{{ e.color }};border-radius:5px;padding:2px 4px;overflow:hidden;font-size:9px;line-height:1.15;color:#fff;opacity:{{ '0.45' if past else '1' }};z-index:2">
+                    <b>{{ e.time }}</b> {{ e.title }}
+                  </div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if d.key == 'today' -%}
+                  <div style="position:absolute;top:{{ ((now().hour + now().minute / 60 - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:2px solid #ef4444;z-index:6">
+                    <span style="position:absolute;left:-3px;top:-3px;width:5px;height:5px;border-radius:50%;background:#ef4444"></span>
+                  </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
           {%- endfor -%}
-          <div style="display:grid;grid-template-columns:36px 1fr;margin-top:6px">
-            <div style="position:relative;height:620px">
-              {%- for hh in range(6, 24) -%}
-              <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;right:6px;font-size:11px;opacity:.5;transform:translateY(-50%)">{{ '%02d'|format(hh) }}</div>
-              {%- endfor -%}
-            </div>
-            <div style="position:relative;height:620px;border-left:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);border-radius:8px;overflow:hidden">
-              {%- for hh in range(6, 24) -%}
-              <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:1px solid rgba(255,255,255,.08)"></div>
-              {%- endfor -%}
-              {%- for b in d.bands -%}
-              <div style="position:absolute;top:{{ b.top }}%;height:{{ b.h }}%;left:0;right:0;background:rgba({{ b.rgb }},{{ b.opacity | default(0.25) }});pointer-events:none"></div>
-              {%- endfor -%}
-              {%- for e in d.events -%}
-                {%- set past = d.key == 'today' and e.end < now().strftime('%H:%M') -%}
-                {%- if e.h < 5 -%}
-              <div style="position:absolute;top:{{ e.top }}%;left:8px;right:6px;display:flex;align-items:center;gap:6px;transform:translateY(-50%);opacity:{{ '0.5' if past else '1' }};z-index:2">
-                <span style="width:8px;height:8px;min-width:8px;border-radius:50%;background:{{ e.color }}"></span>
-                <span style="font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>{{ e.time }}</b> {{ e.title }}</span>
-              </div>
-                {%- else -%}
-              <div style="position:absolute;top:{{ e.top }}%;height:{{ e.h }}%;left:8px;right:6px;background:{{ e.color }};border-radius:8px;padding:4px 8px;overflow:hidden;font-size:12px;line-height:1.25;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);opacity:{{ '0.5' if past else '1' }};z-index:2">
-                <b>{{ e.time }}</b> {{ e.title }}
-              </div>
-                {%- endif -%}
-              {%- endfor -%}
-              {%- if d.key == 'today' -%}
-              <div style="position:absolute;top:{{ ((now().hour + now().minute / 60 - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:2px solid #ef4444;z-index:6">
-                <span style="position:absolute;left:-5px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ef4444"></span>
-              </div>
-              {%- endif -%}
-            </div>
           </div>
-          <div style="font-size:11px;opacity:.5;margin-top:10px;display:flex;gap:16px;flex-wrap:wrap">
-            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(56,132,255,.5);vertical-align:middle"></span> regn</span>
-            <span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(148,163,184,.5);vertical-align:middle"></span> vind</span>
-            <span><span style="display:inline-block;width:16px;height:2px;background:#ef4444;vertical-align:middle"></span> nu</span>
+          <div style="font-size:10px;opacity:.45;margin-top:8px;display:flex;gap:12px">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(56,132,255,.5);vertical-align:middle"></span> regn</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(148,163,184,.5);vertical-align:middle"></span> vind</span>
+            <span><span style="display:inline-block;width:14px;height:2px;background:#ef4444;vertical-align:middle"></span> nu</span>
           </div>
-          {%- else -%}
-          Ingen dagplan tilgængelig.
-          {%- endif -%}
         card_mod:
           style: |
-            ha-card { border-radius: 16px; background: #0d1117; padding: 12px; }
+            ha-card { border-radius: 16px; background: #0d1117; padding: 8px; }
 
       # Right column
       - type: vertical-stack
@@ -137,9 +138,3 @@ sections:
             card_mod:
               style: |
                 ha-card { border-radius: 16px; background: rgba(76, 175, 80, 0.08); }
-
-# Notes:
-# - Single-day full-width timeline for better readability on tablet
-# - Larger event bars and clearer hour labels
-# - Weather bands kept subtle in the background
-# - Switch back to 3-day later if desired
