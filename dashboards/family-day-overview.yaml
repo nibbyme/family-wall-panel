@@ -1,0 +1,78 @@
+# Family Day Overview - Fork / experimental
+# Integrated timeline + weather column + right sidebar
+# Built with existing cards + templates (no custom JS yet)
+# Mock-friendly so real weather/calendar can be swapped in later
+
+title: Family Day Overview
+path: family-day
+icon: mdi:calendar-clock
+type: sections
+max_columns: 1
+sections:
+  # Header
+  - type: grid
+    cards:
+      - type: markdown
+        content: >-
+          # FAMILY DAY OVERVIEW
+          **{{ now().strftime('%A') | capitalize }} {{ now().day }}. {{ now().strftime('%B') }}** · {{ now().strftime('%H:%M') }}
+        card_mod:
+          style: |
+            ha-card { background: transparent; box-shadow: none; }
+
+  # Main content: timeline area + right column
+  - type: grid
+    columns: 3
+    cards:
+      # Left + Center: Timeline with integrated weather (placeholder)
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: >-
+              ## Timeline + Weather
+              *Weather column + events will be rendered here*
+              - 15:00–16:00 Heavy Rain
+              - 16:00–17:00 Light Rain
+            card_mod:
+              style: |
+                ha-card { min-height: 480px; background: #0d1117; border-radius: 16px; }
+
+          # Placeholder for Calendar Card Pro or custom timeline
+          - type: custom:calendar-card-pro
+            view: grid
+            days_to_show: 1
+            weather_entity: weather.openweathermap
+            entities:
+              - calendar.sejlflodvej_50
+            time_grid:
+              start_time: "06:00"
+              end_time: "23:00"
+              hour_height: 48px
+
+      # Right column
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: >-
+              ## Must Remember Today
+              - [ ] Item 1
+              - [ ] Item 2
+              - [ ] Item 3
+              - [ ] Item 4
+            card_mod:
+              style: |
+                ha-card { border-radius: 16px; }
+
+          - type: markdown
+            content: >-
+              ## Dinner
+              **Planned:** Pasta with sauce  
+              **Prep:** 17:30 · **Cook:** 18:00
+            card_mod:
+              style: |
+                ha-card { border-radius: 16px; }
+
+# Notes:
+# - This is a structural skeleton matching the wireframe
+# - Replace placeholders with real template sensors or a custom card later
+# - Weather intensity and rain windows need a custom card or advanced card-mod for true inline rendering
