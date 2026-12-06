@@ -1,7 +1,6 @@
-# Family Day Overview - Fork / experimental
-# Integrated timeline + weather column + right sidebar
-# Built with existing cards + templates (no custom JS yet)
-# Mock-friendly so real weather/calendar can be swapped in later
+# Family Day Overview - Experimental fork
+# Wireframe: header + integrated timeline/weather (left-center) + Must Remember + Dinner (right)
+# Skeleton with mock data; ready to wire to real weather + calendars
 
 title: Family Day Overview
 path: family-day
@@ -18,36 +17,56 @@ sections:
           **{{ now().strftime('%A') | capitalize }} {{ now().day }}. {{ now().strftime('%B') }}** · {{ now().strftime('%H:%M') }}
         card_mod:
           style: |
-            ha-card { background: transparent; box-shadow: none; }
+            ha-card { background: transparent; box-shadow: none; font-size: 1.2em; }
 
-  # Main content: timeline area + right column
+  # Main layout
   - type: grid
     columns: 3
     cards:
-      # Left + Center: Timeline with integrated weather (placeholder)
+      # Timeline + Weather (spans 2 columns conceptually)
       - type: vertical-stack
         cards:
           - type: markdown
             content: >-
-              ## Timeline + Weather
-              *Weather column + events will be rendered here*
-              - 15:00–16:00 Heavy Rain
-              - 16:00–17:00 Light Rain
+              ## Day Timeline
+              **Weather column (hourly):**  
+              06–08 Clear · 12°  
+              15:00–16:00 **Heavy Rain** 🌧️  
+              16:00–17:00 Light Rain  
+              18–23 Clear
             card_mod:
               style: |
-                ha-card { min-height: 480px; background: #0d1117; border-radius: 16px; }
+                ha-card { 
+                  min-height: 120px; 
+                  background: #0d1117; 
+                  border-radius: 16px; 
+                  border-left: 4px solid #4fc3f7;
+                }
 
-          # Placeholder for Calendar Card Pro or custom timeline
           - type: custom:calendar-card-pro
             view: grid
             days_to_show: 1
+            show_location: false
             weather_entity: weather.openweathermap
             entities:
-              - calendar.sejlflodvej_50
+              - entity: calendar.sejlflodvej_50
+                name: Familie
+                accent_color: "#5c6bc0"
+              - entity: calendar.affalddk_sejlflodvej_50
+                name: Affald
+                accent_color: "#e53935"
             time_grid:
               start_time: "06:00"
               end_time: "23:00"
               hour_height: 48px
+              show_now_line: true
+              weather:
+                position: event
+                show_conditions: true
+                icon_size: 18px
+            card_mod:
+              style: |
+                ha-card { border-radius: 16px; background: #0d1117; }
 
       # Right column
       - type: vertical-stack
@@ -55,10 +74,10 @@ sections:
           - type: markdown
             content: >-
               ## Must Remember Today
-              - [ ] Item 1
-              - [ ] Item 2
-              - [ ] Item 3
-              - [ ] Item 4
+              - [ ] Pack gym bag (William)
+              - [ ] Sign permission slip
+              - [ ] Buy milk
+              - [ ] Call dentist
             card_mod:
               style: |
                 ha-card { border-radius: 16px; }
@@ -66,13 +85,15 @@ sections:
           - type: markdown
             content: >-
               ## Dinner
-              **Planned:** Pasta with sauce  
-              **Prep:** 17:30 · **Cook:** 18:00
+              **Menu:** Pasta bolognese  
+              **Prep:** 17:30  
+              **Cook:** 18:00
             card_mod:
               style: |
-                ha-card { border-radius: 16px; }
+                ha-card { border-radius: 16px; background: rgba(76, 175, 80, 0.08); }
 
-# Notes:
-# - This is a structural skeleton matching the wireframe
-# - Replace placeholders with real template sensors or a custom card later
-# - Weather intensity and rain windows need a custom card or advanced card-mod for true inline rendering
+# Next steps for this fork:
+# - Replace markdown weather column with real hourly forecast template or custom card
+# - Wire Must Remember to input_boolean / todo entities
+# - Wire Dinner to a calendar event or input_text
+# - Add person color badges when events are person-prefixed
