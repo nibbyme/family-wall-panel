@@ -1,7 +1,6 @@
-# Family Today Wall Panel - Calendar Card Pro version
-# Style: top warnings + hourly weather + day timeline
-# Children cards removed for now (add later)
-# Requires: Calendar Card Pro + card-mod
+# Family Today Wall Panel - Calendar Card Pro
+# Weather integrated into timeline (subtle), no separate weather strip
+# Children cards omitted for now
 
 title: I dag
 path: tomorrow
@@ -9,10 +8,9 @@ icon: mdi:calendar-today
 type: sections
 max_columns: 1
 sections:
-  # Top warnings / actions
+  # Top warnings only
   - type: grid
     cards:
-      # Waste warning
       - type: conditional
         conditions:
           - condition: numeric_state
@@ -39,22 +37,9 @@ sections:
                 border: 2px solid #f44336;
                 border-radius: 12px;
               }
-              ha-card .primary { font-weight: bold; letter-spacing: 0.5px; }
+              ha-card .primary { font-weight: bold; }
 
-      # Weather alert placeholder (storm / heavy rain / lightning)
-      # Can be expanded with template sensors later
-      - type: markdown
-        content: >-
-          {% set cond = states('weather.openweathermap') %}
-          {% if 'storm' in cond or 'thunder' in cond or 'heavy' in cond or 'snow' in cond %}
-          ## Vejradvarsel
-          **{{ cond | capitalize }}** — tjek timeline for timing
-          {% endif %}
-        card_mod:
-          style: |
-            ha-card { background: transparent; box-shadow: none; }
-
-  # Main calendar (day timeline)
+  # Full-width day timeline
   - type: custom:calendar-card-pro
     config_version: 6
     title: ""
@@ -62,7 +47,7 @@ sections:
     days_to_show: 1
     show_location: false
     show_month: false
-    event_font_size: 15px
+    event_font_size: 16px
     weather_entity: weather.openweathermap
     entities:
       - entity: calendar.sejlflodvej_50
@@ -78,19 +63,25 @@ sections:
     time_grid:
       start_time: "06:00"
       end_time: "23:00"
-      hour_height: 48px
+      hour_height: 52px
       show_now_line: true
       weather:
-        position: date
+        position: event
+        show_conditions: true
+        show_temp: false
+        icon_size: 16px
     card_mod:
       style: |
         ha-card {
           border-radius: 16px;
           background: #0d1117;
+          width: 100%;
+        }
+        .calendar-card-pro {
+          max-width: 100%;
         }
 
 # Notes:
-# - Children cards intentionally omitted (add back later)
-# - Waste banner only shows when next pickup is today or tomorrow
-# - Weather alerts can be refined with dedicated sensors
-# - Expand to multi-day later by raising days_to_show
+# - Weather shown subtly next to events (not as dominant strip)
+# - Expand weather integration later if needed via card-mod background shading
+# - Children cards to be added later
