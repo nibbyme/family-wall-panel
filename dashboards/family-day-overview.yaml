@@ -1,6 +1,6 @@
-# Family Day Overview - Experimental fork
-# Wireframe: header + integrated timeline/weather (left-center) + Must Remember + Dinner (right)
-# Skeleton with mock data; ready to wire to real weather + calendars
+# Family Day Overview - DEV-tested draft (bands-only weather, 3-day timeline)
+# Based on feature/family-day-overview wireframe, wired to real HA integrations.
+# Status: WORKS as a DEV view when sections are valid grid sections; visual design still needs iteration.
 
 title: Family Day Overview
 path: family-day
@@ -13,87 +13,131 @@ sections:
     cards:
       - type: markdown
         content: >-
-          # FAMILY DAY OVERVIEW
-          **{{ now().strftime('%A') | capitalize }} {{ now().day }}. {{ now().strftime('%B') }}** · {{ now().strftime('%H:%M') }}
+          {% set wd = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'][now().weekday()] %}
+          {% set mn = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'][now().month - 1] %}
+          # FAMILIEOVERSIGT
+          **{{ wd | capitalize }} {{ now().day }}. {{ mn }}** · {{ now().strftime('%H:%M') }}
         card_mod:
           style: |
-            ha-card { background: transparent; box-shadow: none; font-size: 1.2em; }
+            ha-card { background: transparent; box-shadow: none; font-size: 1.1em; }
+
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: sensor.affalddk_sejlflodvej_50_naeste_afhentning
+            below: 2
+        card:
+          type: custom:mushroom-template-card
+          primary: >-
+            {% set days = states('sensor.affalddk_sejlflodvej_50_naeste_afhentning') | int(-1) %}
+            {% set name = state_attr('sensor.affalddk_sejlflodvej_50_naeste_afhentning', 'name') | default('Affald') %}
+            {% if days == 1 %}AFFALD UD I AFTEN
+            {% elif days == 0 %}AFFALD I DAG
+            {% else %}{{ name | upper }}{% endif %}
+          secondary: >-
+            {% if days == 1 %}Sæt skraldespanden ud til skellet senest kl. 20:00
+            {% else %}Husk at sætte skraldespanden ud{% endif %}
+          icon: mdi:delete-variant
+          icon_color: red
+          fill_container: true
+          card_mod:
+            style: |
+              ha-card {
+                background: rgba(244, 67, 54, 0.18);
+                border: 2px solid #f44336;
+                border-radius: 12px;
+              }
+              ha-card .primary { font-weight: bold; }
 
   # Main layout
   - type: grid
     columns: 3
     cards:
-      # Timeline + Weather (spans 2 columns conceptually)
       - type: vertical-stack
         cards:
           - type: markdown
             content: >-
-              ## Day Timeline
-              **Weather column (hourly):**  
-              06–08 Clear · 12°  
-              15:00–16:00 **Heavy Rain** 🌧️  
-              16:00–17:00 Light Rain  
-              18–23 Clear
+              {%- set plan = state_attr('sensor.family_day_plan', 'days') or [] -%}
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+              {%- for d in plan[:3] -%}
+                <div style="min-width:0">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
+                    <span style="font-size:17px;font-weight:700">{{ d.label }}</span>
+                    <span style="font-size:11px;opacity:.6">{{ d.weekday }} {{ d.date }}</span>
+                  </div>
+                  <div style="font-size:11px;opacity:.65;margin-bottom:6px;min-height:16px">
+                    {%- if d.tmin is not none -%}{{ d.tmin }}–{{ d.tmax }}°{%- endif -%}
+                    {%- for b in d.bands -%}<span style="margin-left:8px">{% if b.kind == 'rain' %}🌧{% else %}💨{% endif %} {{ b.from }}–{{ b.to }}</span>{%- endfor -%}
+                  </div>
+                  {%- for e in d.allday -%}
+                  <span style="display:inline-block;font-size:10px;font-weight:600;background:{{ e.color }}22;color:{{ e.color }};border:1px solid {{ e.color }}55;border-radius:10px;padding:2px 8px;margin:0 4px 6px 0">{{ e.title }}</span>
+                  {%- endfor -%}
+                  <div style="display:grid;grid-template-columns:28px 1fr">
+                    <div style="position:relative;height:560px">
+                      {%- for hh in range(6, 24) -%}
+                      <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;right:5px;font-size:9px;opacity:.4;transform:translateY(-50%)">{{ '%02d'|format(hh) }}</div>
+                      {%- endfor -%}
+                    </div>
+                    <div style="position:relative;height:560px;border-left:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02);border-radius:6px;overflow:hidden">
+                      {%- for hh in range(6, 24) -%}
+                      <div style="position:absolute;top:{{ ((hh - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:1px solid rgba(255,255,255,.07)"></div>
+                      {%- endfor -%}
+                      {%- for b in d.bands -%}
+                      <div style="position:absolute;top:{{ b.top }}%;height:{{ b.h }}%;left:0;right:0;background:rgba({{ b.rgb }},{{ b.opacity }});pointer-events:none"></div>
+                      {%- endfor -%}
+                      {%- for e in d.events -%}
+                        {%- set past = d.key == 'today' and e.end < now().strftime('%H:%M') -%}
+                        {%- if e.h < 4 -%}
+                      <div style="position:absolute;top:{{ e.top }}%;left:6px;right:4px;display:flex;align-items:center;gap:5px;transform:translateY(-50%);opacity:{{ '0.45' if past else '1' }};z-index:2">
+                        <span style="width:7px;height:7px;min-width:7px;border-radius:50%;background:{{ e.color }}"></span>
+                        <span style="font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>{{ e.time }}</b> {{ e.title }}</span>
+                      </div>
+                        {%- else -%}
+                      <div style="position:absolute;top:{{ e.top }}%;height:{{ e.h }}%;left:6px;right:4px;background:{{ e.color }};border-radius:6px;padding:3px 6px;overflow:hidden;font-size:10px;line-height:1.2;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);opacity:{{ '0.45' if past else '1' }};z-index:2">
+                        <b>{{ e.time }}</b> {{ e.title }}
+                      </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if d.key == 'today' -%}
+                      <div style="position:absolute;top:{{ ((now().hour + now().minute / 60 - 6) / 17 * 100) | round(2) }}%;left:0;right:0;border-top:2px solid #ef4444;z-index:6">
+                        <span style="position:absolute;left:-4px;top:-4px;width:6px;height:6px;border-radius:50%;background:#ef4444"></span>
+                      </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              {%- endfor -%}
+              </div>
+              <div style="font-size:10px;opacity:.45;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap">
+                <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(56,132,255,.45);vertical-align:middle"></span> regn</span>
+                <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(148,163,184,.45);vertical-align:middle"></span> vind</span>
+                <span><span style="display:inline-block;width:14px;height:2px;background:#ef4444;vertical-align:middle"></span> nu</span>
+              </div>
             card_mod:
               style: |
-                ha-card { 
-                  min-height: 120px; 
-                  background: #0d1117; 
-                  border-radius: 16px; 
-                  border-left: 4px solid #4fc3f7;
-                }
+                ha-card { border-radius: 16px; background: #0d1117; padding: 6px 8px; }
 
-          - type: custom:calendar-card-pro
-            view: grid
-            days_to_show: 1
-            show_location: false
-            weather_entity: weather.openweathermap
-            entities:
-              - entity: calendar.sejlflodvej_50
-                name: Familie
-                accent_color: "#5c6bc0"
-              - entity: calendar.affalddk_sejlflodvej_50
-                name: Affald
-                accent_color: "#e53935"
-            time_grid:
-              start_time: "06:00"
-              end_time: "23:00"
-              hour_height: 48px
-              show_now_line: true
-              weather:
-                position: event
-                show_conditions: true
-                icon_size: 18px
-            card_mod:
-              style: |
-                ha-card { border-radius: 16px; background: #0d1117; }
-
-      # Right column
       - type: vertical-stack
         cards:
           - type: markdown
             content: >-
-              ## Must Remember Today
-              - [ ] Pack gym bag (William)
-              - [ ] Sign permission slip
-              - [ ] Buy milk
-              - [ ] Call dentist
+              ## Husk i dag
+              {% set actions = state_attr('sensor.family_day_plan', 'actions') or [] %}
+              {% if actions %}
+              {% for a in actions %}
+              - **{{ a.kid }}:** {{ a.text }}
+              {% endfor %}
+              {% else %}
+              _Ingen huskepunkter lige nu._
+              {% endif %}
             card_mod:
               style: |
                 ha-card { border-radius: 16px; }
 
           - type: markdown
             content: >-
-              ## Dinner
-              **Menu:** Pasta bolognese  
-              **Prep:** 17:30  
-              **Cook:** 18:00
+              ## Middag
+              _Ingen middag planlagt endnu._
             card_mod:
               style: |
                 ha-card { border-radius: 16px; background: rgba(76, 175, 80, 0.08); }
-
-# Next steps for this fork:
-# - Replace markdown weather column with real hourly forecast template or custom card
-# - Wire Must Remember to input_boolean / todo entities
-# - Wire Dinner to a calendar event or input_text
-# - Add person color badges when events are person-prefixed
