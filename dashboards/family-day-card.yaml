@@ -1,0 +1,120 @@
+type: markdown
+content: |
+  {% set hrs = state_attr('sensor.family_day_hourly', 'hourly') or [] %}
+  {% set after = now().hour >= 18 %}
+  {% set day = (now() + timedelta(days=1)).date() if after else now().date() %}
+  {% set ds = day.isoformat() %}
+  {% set dn = ['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'][day.weekday()] %}
+  {% set rows = namespace(l=[]) %}
+  {% for r in hrs %}
+  {% set t = as_datetime(r.t) | as_local %}
+  {% if t.date() == day and 6 <= t.hour <= 22 %}
+  {% set rows.l = rows.l + [{'h': t.hour, 'temp': r.temp | float(0), 'rain': r.rain | float(0), 'prob': r.prob | float(0), 'wind': r.wind | float(0), 'gust': r.gust | float(0)}] %}
+  {% endif %}
+  {% endfor %}
+  {% set ev = namespace(l=[]) %}
+  {% for e in (state_attr('sensor.family_day_calendar', 'events') or []) %}
+  {% set allday = (e.s | length) == 10 %}
+  {% if (allday and e.s[:10] <= ds and ds < e.e[:10]) or ((not allday) and e.s[:10] == ds) %}
+  {% set ev.l = ev.l + [{'k': '00:00' if allday else e.s[11:16], 'hf': none if allday else ((e.s[11:13] | int(0)) + (e.s[14:16] | int(0)) / 60), 'allday': allday, 'title': e.title, 'svg': e.title | replace('&', '+') | replace('<', '') | replace('>', '') | truncate(24, true, '…')}] %}
+  {% endif %}
+  {% endfor %}
+  {% set evs = ev.l | sort(attribute='k') %}
+  ## {{ 'I morgen' if after else 'I dag' }} · {{ dn }} {{ day.day }}/{{ day.month }}
+
+  {% if is_state('binary_sensor.skybrud_varsel', 'on') %}
+  > 🌧️ **Skybrud:** {{ states('input_text.skybrud_alert_summary') }}
+  {% endif %}
+  {% if is_state('binary_sensor.storm_varsel', 'on') %}
+  > 💨 **Storm:** {{ states('input_text.storm_alert_summary') }}
+  {% endif %}
+
+  {% if rows.l | length > 0 %}
+  {% set temps = rows.l | map(attribute='temp') | list %}
+  {% set lo = ((temps | min) | round(0, 'floor')) - 1 %}
+  {% set hi0 = ((temps | max) | round(0, 'ceil')) + 1 %}
+  {% set hi = lo + 6 if hi0 - lo < 6 else hi0 %}
+  {% set mm = rows.l | map(attribute='rain') | sum %}
+  {% set wmax = rows.l | map(attribute='wind') | max %}
+  {% set gmax = rows.l | map(attribute='gust') | max %}
+  {% set win = rows.l | selectattr('h', 'in', [7, 8, 14, 15, 16]) | list %}
+  {% set src = win if win | length > 0 else rows.l %}
+  {% set tc = src | map(attribute='temp') | min %}
+  {% set wet = (src | map(attribute='prob') | max) >= 40 or (src | map(attribute='rain') | sum) >= 0.3 or ((not after) and is_state('binary_sensor.skybrud_varsel', 'on')) %}
+  {% set windy = (src | map(attribute='wind') | max) >= 8 or (src | map(attribute='gust') | max) >= 14 %}
+  {% set base = 'Overall/vinterjakke, hue, vanter, varme støvler' if tc < 0 else 'Varm jakke, hue, tynde handsker, foret fodtøj' if tc < 8 else 'Let jakke eller fleece, lange bukser' if tc < 14 else 'Tyndt lag, trøje i tasken' if tc < 20 else 'Korte ærmer, solhat' %}
+  {% set p = namespace(s='') %}
+  {% for r in rows.l %}{% set p.s = p.s ~ (34 + (r.h - 6) * 39.5) ~ ',' ~ ((146 - (r.temp - lo) / (hi - lo) * 80) | round(1)) ~ ' ' %}{% endfor %}
+  {% set svg %}
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 246" width="680" height="246" font-family="sans-serif">
+  <rect x="93.3" y="62" width="39.5" height="144" rx="4" fill="#378ADD" fill-opacity="0.18"/>
+  <rect x="350" y="62" width="98.8" height="144" rx="4" fill="#378ADD" fill-opacity="0.18"/>
+  <text x="113" y="242" font-size="11" text-anchor="middle" fill="#7fb2e8">Aflevering</text>
+  <text x="399.4" y="242" font-size="11" text-anchor="middle" fill="#7fb2e8">Afhentning</text>
+  {% for g in [lo + 1, (lo + hi) / 2, hi - 1] %}
+  {% set gy = (146 - (g - lo) / (hi - lo) * 80) | round(1) %}
+  <line x1="34" x2="666" y1="{{ gy }}" y2="{{ gy }}" stroke="#666" stroke-width="0.5" stroke-dasharray="3 3"/>
+  <text x="28" y="{{ gy + 4 }}" font-size="11" text-anchor="end" fill="#aaa">{{ g | round(0) | int }}°</text>
+  {% endfor %}
+  {% for h in range(6, 23, 2) %}
+  <text x="{{ 34 + (h - 6) * 39.5 }}" y="224" font-size="11" text-anchor="middle" fill="#aaa">{{ '%02d' | format(h) }}</text>
+  {% endfor %}
+  {% for r in rows.l if r.rain >= 0.1 %}
+  {% set bh = [r.rain / 5 * 40, 40] | min %}
+  {% set bh = [bh, 2] | max %}
+  <rect x="{{ 34 + (r.h - 6) * 39.5 - 13 }}" y="{{ 206 - bh }}" width="26" height="{{ bh }}" rx="3" fill="#378ADD"/>
+  <text x="{{ 34 + (r.h - 6) * 39.5 }}" y="{{ 206 - bh - 4 }}" font-size="11" text-anchor="middle" fill="#9ec5ee">{{ r.rain | round(1) }}</text>
+  {% endfor %}
+  <polyline points="{{ p.s }}" fill="none" stroke="#D85A30" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  {% for r in rows.l if r.h in [8, 12, 16, 20] %}
+  {% set cy = (146 - (r.temp - lo) / (hi - lo) * 80) | round(1) %}
+  <circle cx="{{ 34 + (r.h - 6) * 39.5 }}" cy="{{ cy }}" r="4" fill="#D85A30"/>
+  <text x="{{ 34 + (r.h - 6) * 39.5 }}" y="{{ cy - 9 }}" font-size="12" text-anchor="middle" fill="#eee">{{ r.temp | round(0) | int }}°</text>
+  {% endfor %}
+  {% if not after and 6 <= now().hour <= 22 %}
+  {% set nx = 34 + (now().hour + now().minute / 60 - 6) * 39.5 %}
+  <line x1="{{ nx }}" x2="{{ nx }}" y1="62" y2="206" stroke="#f0b429" stroke-width="1.5"/>
+  <text x="{{ nx }}" y="58" font-size="11" text-anchor="middle" fill="#f0b429">Nu</text>
+  {% endif %}
+  {% for e in evs if e.hf is not none and 6 <= e.hf <= 22 %}
+  {% set px = 34 + (e.hf - 6) * 39.5 %}
+  {% set ly = 14 + (loop.index0 % 2) * 16 %}
+  <line x1="{{ px }}" x2="{{ px }}" y1="{{ ly + 4 }}" y2="206" stroke="#ddd" stroke-width="1" stroke-dasharray="2 3"/>
+  <circle cx="{{ px }}" cy="{{ ly }}" r="4" fill="#ddd"/>
+  <text x="{{ px + (-8 if px > 520 else 8) }}" y="{{ ly + 4 }}" font-size="12" text-anchor="{{ 'end' if px > 520 else 'start' }}" fill="#eee">{{ e.k }} {{ e.svg }}</text>
+  {% endfor %}
+  </svg>
+  {% endset %}
+  🌡️ **{{ temps | min | round(0) | int }}–{{ temps | max | round(0) | int }}°** · 🌧️ **{{ mm | round(1) }} mm** · 💨 **{{ wmax | round(0) | int }} m/s** (stød {{ gmax | round(0) | int }})
+
+  <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
+
+  {% for r in rows.l if r.h in [7, 9, 12, 15, 18] %}{{ '%02d' | format(r.h) }}:00 {{ r.temp | round(0) | int }}°{% if r.rain >= 0.1 %} ({{ r.rain | round(1) }} mm){% endif %}{{ ' · ' if not loop.last }}{% endfor %}
+
+  👕 **Tøj:** {{ base }}{{ ', regntøj og gummistøvler' if wet }}{{ ', vindtæt yderlag' if windy }}.
+  {% else %}
+  Timeprognosen er ikke hentet endnu.
+  {% endif %}
+
+  ### 📅 Aftaler
+  {% if evs | length == 0 %}
+  Ingen aftaler i den fælles kalender.
+  {% else %}
+  {% for e in evs %}
+  - **{{ 'Hele dagen' if e.allday else e.k }}** {{ e.title }}
+  {% endfor %}
+  {% endif %}
+
+  ### 🎒 Husk fra Aula
+  {% set ns2 = namespace(any=false) %}
+  {% for n, ent in [('William', 'input_text.aula_summary_william'), ('Valde', 'input_text.aula_summary_valde'), ('Lilli', 'input_text.aula_summary_lilli')] %}
+  {% set txt = states(ent) %}
+  {% if txt not in ['', 'unknown', 'unavailable'] %}
+  {% set ns2.any = true %}
+  **{{ n }}:** {{ txt }}
+
+  {% endif %}
+  {% endfor %}
+  {% if not ns2.any %}
+  Ingen beskeder fra Aula.
+  {% endif %}
