@@ -1,0 +1,200 @@
+# Flow card: the day overview as one full-width band (about 1/3 of the screen tall).
+# Entries run top to bottom like newspaper columns: today first, then continue into the next column,
+# tomorrow, and the following days, until the band is full.
+# Today: past items faded, next item highlighted with countdown. Weather: rails on the line (hourly days)
+# plus one quiet line per weather period under the day header.
+# Reads sensor.family_day_model (packages/family_day.yaml).
+type: markdown
+content: |
+  {#- ===== settings (edit freely) ===== -#}
+  {% set NAMES = {'K': 'Kristina', 'M': 'Michael', 'W': 'William', 'V': 'Valde', 'L': 'Lilli'} %}
+  {% set COLORS = {'K': '#c58af9', 'M': '#5fb3f9', 'W': '#f0a35e', 'V': '#7fd18b', 'L': '#f27fb0'} %}
+  {% set DROPOFF = 7.5 %}
+  {% set PICKUP = 14.0 %}
+  {% set SWITCH_HOUR = 20 %}
+  {% set ROW_H = 250 %}
+  {% set COLS = 4 %}
+  {% set VERSION = 'flow-v1' %}
+  {#- ===== geometry ===== -#}
+  {% set W = 1200 %}{% set M = 6 %}{% set GAP = 10 %}
+  {% set CW = (W - 2 * M - (COLS - 1) * GAP) / COLS %}
+  {% set TOP = 12 %}{% set BOT = ROW_H - 8 %}
+  {% set HH = {'hdr': 54, 'chip': 23, 'item': 32, 'past': 25, 'next': 60} %}
+  {% set kc = {'alert': '#ff8a8a', 'trash': '#8fdc9f', 'trashnow': '#b6f5c2', 'husk': '#ffd98a', 'event': '#dddddd', 'rain': '#7fb6f2', 'wind': '#c3ccd5', 'frost': '#bfe3ff'} %}
+  {% set all = state_attr('sensor.family_day_model', 'days') or [] %}
+  {% set nowh = now().hour + now().minute / 60 %}
+  {% set skip = 1 if nowh >= SWITCH_HOUR else 0 %}
+  {% set src = all[skip:] %}
+  {% if src | length > 0 %}
+  {#- ===== 1) flat list of entries ===== -#}
+  {% set E = namespace(l=[], wp={}) %}
+  {% for d in src %}
+  {% set di = loop.index0 %}
+  {% set focus = di == 0 and skip == 0 %}
+  {% set date = (now() + timedelta(days=di + skip)).date() %}
+  {#- weather periods for hourly days: rain > frost > wind, max 2 -#}
+  {% set wp = namespace(l=[]) %}
+  {% if d.hourly %}
+  {% for kind in ['rain', 'frost', 'wind'] %}
+  {% set run = namespace(s=none, e=none, mm=0, done=[]) %}
+  {% for r in d.rows if r.h < 22 %}
+  {% set hit = (r.rain >= 0.5 or (r.prob >= 40 and r.rain >= 0.1)) if kind == 'rain' else (r.temp < 0 and r.h < 10) if kind == 'frost' else (r.gust >= 14 or r.wind >= 10) %}
+  {% if hit %}
+  {% if run.s is none %}{% set run.s = r.h %}{% endif %}
+  {% set run.e = r.h + 1 %}{% set run.mm = run.mm + r.rain %}
+  {% elif run.s is not none %}
+  {% set run.done = run.done + [{'s': run.s, 'e': run.e, 'mm': run.mm}] %}{% set run.s = none %}{% set run.mm = 0 %}
+  {% endif %}
+  {% endfor %}
+  {% if run.s is not none %}{% set run.done = run.done + [{'s': run.s, 'e': run.e, 'mm': run.mm}] %}{% endif %}
+  {% if run.done | length > 0 %}
+  {% set bg = run.done | sort(attribute='mm', reverse=true) | first if kind == 'rain' else run.done[0] %}
+  {% set wp.l = wp.l + [{'kind': kind, 's': [bg.s, 6] | max, 'e': [bg.e, 22] | min, 'mm': bg.mm}] %}
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  {% set wps = wp.l[:2] | sort(attribute='s') %}
+  {#- header -#}
+  {% set label = 'I dag' if focus else ('I morgen' if (di + skip) == 1 else d.dn) %}
+  {% set cll = ((d.clothing | wordwrap(((CW - 26) / (15 * 0.52)) | int, true, '\n')).split('\n')[:2]) if (d.clothing and di + skip <= 1) else [] %}
+  {% set E.l = E.l + [{'t': 'hdr', 'di': di, 'label': label, 'dd': d.dd, 'lo': d.lo, 'hi': d.hi, 'cll': cll, 'wps': wps, 'hh': 38 + 19 * (cll | length)}] %}
+  {#- chips: weather lines (hourly days), then waste/husk/alerts/all-day/daily weather -#}
+  {% for wv in wps %}
+  {% set rng = '%02d–%02d' | format(wv.s, wv.e) %}
+  {% set txt = ('☂ Regn ' ~ rng ~ ((', ' ~ (wv.mm | round(0) | int) ~ ' mm') if wv.mm >= 1 else '')) if wv.kind == 'rain' else ('❄ Frost til ' ~ '%02d' | format(wv.e)) if wv.kind == 'frost' else ('Blæst ' ~ rng) %}
+  {% set E.l = E.l + [{'t': 'chip', 'di': di, 'kind': wv.kind, 'text': txt}] %}
+  {% endfor %}
+  {% for ch in d.chips[:3] %}
+  {% set E.l = E.l + [{'t': 'chip', 'di': di, 'kind': ch.kind, 'text': ch.text}] %}
+  {% endfor %}
+  {#- items -#}
+  {% set it = namespace(l=[]) %}
+  {% if date.weekday() < 5 %}
+  {% set it.l = it.l + [{'hf': DROPOFF, 'ehf': DROPOFF + 0.5, 'k': '%02d:%02d' | format(DROPOFF | int, ((DROPOFF % 1) * 60) | round | int), 'name': 'Aflevering', 'col': '#ffcc33'}] %}
+  {% set it.l = it.l + [{'hf': PICKUP, 'ehf': PICKUP + 0.5, 'k': '%02d:%02d' | format(PICKUP | int, ((PICKUP % 1) * 60) | round | int), 'name': 'Afhentning', 'col': '#ffcc33'}] %}
+  {% endif %}
+  {% for e in d.events %}
+  {% set p = e.title[:1] if (e.title | length > 2 and e.title[1:2] == ':') else '' %}
+  {% set nm = (NAMES[p] ~ ': ' ~ e.title[2:] | trim) if p in NAMES else e.title %}
+  {% set it.l = it.l + [{'hf': e.hf, 'ehf': e.ehf, 'k': e.k, 'name': nm, 'col': COLORS[p] if p in COLORS else '#bbbbbb'}] %}
+  {% endfor %}
+  {% set items = it.l | sort(attribute='hf') %}
+  {% set nx = namespace(i=-1) %}
+  {% if focus %}{% for x in items %}{% if nx.i < 0 and x.ehf > nowh %}{% set nx.i = loop.index0 %}{% endif %}{% endfor %}{% endif %}
+  {% for x in items %}
+  {% set st = 'next' if loop.index0 == nx.i else ('past' if focus and (loop.index0 < nx.i or nx.i < 0) else 'item') %}
+  {% set fz = 16 if st == 'past' else 20 %}
+  {% set ls = [x.name] %}
+  {% if st != 'next' and (x.name | length) * fz * 0.58 > CW - 92 %}
+  {% set al = (x.name | wordwrap(((CW - 92) / ((fz - 3) * 0.55)) | int, true, '\n')).split('\n') %}
+  {% set ls = al[:2] if al | length <= 2 else [al[0], al[1] ~ '…'] %}
+  {% endif %}
+  {% set E.l = E.l + [{'t': st, 'di': di, 'hf': x.hf, 'k': x.k, 'name': x.name, 'col': x.col, 'ls': ls, 'hh': (HH[st] + (ls | length - 1) * 19), 'mins': ((x.hf - nowh) * 60) | round(0) | int}] %}
+  {% endfor %}
+  {% if items | length == 0 %}
+  {% set E.l = E.l + [{'t': 'item', 'di': di, 'hf': 12, 'k': '', 'name': 'Ingen aftaler', 'col': '#555555', 'ls': ['Ingen aftaler'], 'hh': HH.item, 'mins': 0}] %}
+  {% endif %}
+  {% endfor %}
+  {#- ===== 2) flow into columns ===== -#}
+  {% set F = namespace(c=0, y=TOP, l=[], over=0) %}
+  {% for e in E.l %}
+  {% set h = e.hh if e.hh is defined else HH[e.t] %}
+  {% set need = h + (HH.item if e.t == 'hdr' else 0) %}
+  {% if F.c < COLS and F.y + need > BOT and F.y > TOP %}
+  {% set F.c = F.c + 1 %}{% set F.y = TOP %}
+  {% endif %}
+  {% if F.c < COLS %}
+  {% set F.l = F.l + [dict(e, x=M + F.c * (CW + GAP), y=F.y, h=h, c=F.c)] %}
+  {% set F.y = F.y + h %}
+  {% else %}
+  {% set F.over = F.over + (1 if e.t in ['item', 'next'] else 0) %}
+  {% endif %}
+  {% endfor %}
+  {#- ===== 3) draw ===== -#}
+  {% set svg %}
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ W }} {{ ROW_H }}" width="{{ W }}" height="{{ ROW_H }}" font-family="sans-serif">
+  {% for c in range(COLS) %}
+  <rect x="{{ M + c * (CW + GAP) }}" y="2" width="{{ CW }}" height="{{ ROW_H - 4 }}" rx="12" fill="#1b1b1b"/>
+  {% endfor %}
+  {#- line through the dots + weather rails, per column and day -#}
+  {% for c in range(COLS) %}
+  {% set inc = F.l | selectattr('c', 'eq', c) | list %}
+  {% for di in inc | map(attribute='di') | unique | list %}
+  {% set seg = inc | selectattr('di', 'eq', di) | list %}
+  {% set its = seg | selectattr('t', 'in', ['item', 'past', 'next']) | list %}
+  {% if its | length > 0 %}
+  {% set lx = its[0].x + 70 %}
+  {% set y0 = its[0].y + its[0].h / 2 %}{% set y1 = its[-1].y + its[-1].h / 2 %}
+  <rect x="{{ lx - 2 }}" y="{{ y0 }}" width="4" height="{{ [y1 - y0, 1] | max }}" fill="#3a3a3a"/>
+  {% set hdr = seg | selectattr('t', 'eq', 'hdr') | list %}
+  {% set hd = (E.l | selectattr('t', 'eq', 'hdr') | selectattr('di', 'eq', di) | first) %}
+  {% set dayits = F.l | selectattr('di', 'eq', di) | selectattr('t', 'in', ['item', 'past', 'next']) | list %}
+  {% set an = namespace(l=[]) %}
+  {% set an.l = [{'h': 6 if hdr | length > 0 else its[0].hf, 'y': (y0 - 14) if hdr | length > 0 else y0}] %}
+  {% for x in its %}{% set an.l = an.l + [{'h': x.hf, 'y': x.y + x.h / 2}] %}{% endfor %}
+  {% set lastday = (dayits | last).hf == its[-1].hf %}
+  {% set an.l = an.l + [{'h': 22 if lastday else its[-1].hf, 'y': (y1 + 14) if lastday else y1}] %}
+  {% for wv in hd.wps %}
+  {% set yy = namespace(a=none, b=none) %}
+  {% for i in range(an.l | length - 1) %}
+  {% set A = an.l[i] %}{% set B = an.l[i + 1] %}
+  {% if yy.a is none and A.h <= wv.s <= B.h %}{% set yy.a = A.y + ((wv.s - A.h) / ([B.h - A.h, 0.01] | max)) * (B.y - A.y) %}{% endif %}
+  {% if A.h <= wv.e <= B.h %}{% set yy.b = A.y + ((wv.e - A.h) / ([B.h - A.h, 0.01] | max)) * (B.y - A.y) %}{% endif %}
+  {% endfor %}
+  {% if yy.a is none and wv.s < an.l[0].h and wv.e > an.l[0].h %}{% set yy.a = an.l[0].y %}{% endif %}
+  {% if yy.b is none and wv.e > an.l[-1].h and wv.s < an.l[-1].h %}{% set yy.b = an.l[-1].y %}{% endif %}
+  {% if yy.a is not none and yy.b is not none %}
+  <rect x="{{ lx - 5 + loop.index0 * 11 }}" y="{{ yy.a }}" width="9" height="{{ [yy.b - yy.a, 18] | max }}" rx="4.5" fill="{{ {'rain': '#378ADD', 'frost': '#bfe3ff', 'wind': '#9aa7b5'}[wv.kind] }}"/>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  {% endfor %}
+  {% endfor %}
+  {#- entries -#}
+  {% for e in F.l %}
+  {% set x = e.x %}{% set y = e.y %}
+  {% set av = CW - 92 %}
+  {% if e.t == 'hdr' %}
+  {% if y > TOP %}<line x1="{{ x + 12 }}" x2="{{ x + CW - 12 }}" y1="{{ y + 2 }}" y2="{{ y + 2 }}" stroke="#333" stroke-width="1"/>{% endif %}
+  <text x="{{ x + 14 }}" y="{{ y + 28 }}" font-size="25" fill="#fff">{{ e.label }} <tspan font-size="16" fill="#8fa3b5">{{ e.dd }}</tspan></text>
+  {% if e.lo is not none %}<text x="{{ x + CW - 12 }}" y="{{ y + 28 }}" font-size="20" text-anchor="end" fill="#9ab">{{ e.lo | round(0) | int }}–{{ e.hi | round(0) | int }}°</text>{% endif %}
+  {% for ln in e.cll %}
+  <text x="{{ x + 14 }}" y="{{ y + 50 + loop.index0 * 19 }}" font-size="15" fill="#e8d9a8">{{ ln | e }}</text>
+  {% endfor %}
+  {% elif e.t == 'chip' %}
+  <rect x="{{ x + 14 }}" y="{{ y + 6 }}" width="5" height="13" rx="2" fill="{{ kc[e.kind] | default('#ddd') }}"/>
+  <text x="{{ x + 26 }}" y="{{ y + 17 }}" font-size="16" fill="{{ kc[e.kind] | default('#ddd') }}">{{ e.text | truncate(((CW - 36) / 8.6) | int, true, '…', 0) | e }}</text>
+  {% elif e.t == 'next' %}
+  {% set fh = [[30, av / ([e.name | length, 1] | max * 0.58)] | min, 19] | max | round(0) %}
+  <rect x="{{ x + 4 }}" y="{{ y + 2 }}" width="{{ CW - 8 }}" height="{{ e.h - 4 }}" rx="10" fill="#2b333c"/>
+  <text x="{{ x + 54 }}" y="{{ y + 28 }}" font-size="19" text-anchor="end" fill="#f0b429">{{ e.k }}</text>
+  <circle cx="{{ x + 70 }}" cy="{{ y + e.h / 2 }}" r="9" fill="{{ e.col }}" stroke="#2b333c" stroke-width="3"/>
+  <text x="{{ x + 84 }}" y="{{ y + 30 }}" font-size="{{ fh }}" fill="#fff">{{ e.name | truncate((av / (fh * 0.53)) | int, true, '…', 0) | e }}</text>
+  <text x="{{ x + 85 }}" y="{{ y + 50 }}" font-size="15" fill="#9aa">{{ 'nu' if e.mins <= 0 else ('om ' ~ ((e.mins // 60) ~ ' t ' if e.mins >= 60 else '') ~ (e.mins % 60) ~ ' min') }}</text>
+  {% else %}
+  {% set past = e.t == 'past' %}
+  {% set fz = 16 if past else 20 %}
+  {% set fn = [[fz, av / ([e.name | length, 1] | max * 0.58)] | min, 14] | max | round(0) %}
+  <g opacity="{{ 0.35 if past else 1 }}">
+  <text x="{{ x + 58 }}" y="{{ y + e.h / 2 + 6 }}" font-size="{{ 15 if past else 17 }}" text-anchor="end" fill="#aaa">{{ e.k }}</text>
+  {% if e.k %}<circle cx="{{ x + 70 }}" cy="{{ y + e.h / 2 }}" r="{{ 5 if past else 7 }}" fill="{{ e.col }}" stroke="#1b1b1b" stroke-width="2"/>{% endif %}
+  {% if e.ls | length > 1 %}
+  {% for ln in e.ls %}
+  <text x="{{ x + 84 }}" y="{{ y + e.h / 2 - 9.5 + loop.index0 * 19 + 6 }}" font-size="{{ fz - 3 }}" fill="#fff">{{ ln | e }}</text>
+  {% endfor %}
+  {% else %}
+  <text x="{{ x + 84 }}" y="{{ y + e.h / 2 + fn * 0.36 }}" font-size="{{ fn }}" fill="{{ '#777' if not e.k else '#fff' }}">{{ e.name | truncate((av / (fn * 0.53)) | int, true, '…', 0) | e }}</text>
+  {% endif %}
+  </g>
+  {% endif %}
+  {% endfor %}
+  {% if F.over > 0 %}
+  <text x="{{ W - M - 12 }}" y="{{ ROW_H - 12 }}" font-size="15" text-anchor="end" fill="#999">+{{ F.over }} mere</text>
+  {% endif %}
+  <text x="{{ W - 4 }}" y="{{ ROW_H - 1 }}" font-size="9" text-anchor="end" fill="#555">{{ VERSION }}</text>
+  </svg>
+  {% endset %}
+  <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
+  {% else %}
+  Overblikket er ikke klar endnu.
+  {% endif %}

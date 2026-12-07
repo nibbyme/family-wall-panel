@@ -72,3 +72,11 @@
   follows its content; days are added until the row is full (typically 3-4 of the model's 5). Tag shows e.g. `row-v2 · 4d`.
 - `tools/deploy_today.py` now takes `--card --view --title`; debug files are `debug/card_<view>.md/.svg`.
 - Deploy as panel view `row` in dev-dashboard. Previews: `previews/row_card_*.png`.
+
+## 2026-12-07 Claude (flow card)
+- New `dashboards/family-flow-card.yaml` (flow-v1): the overview as one full-width band ~1/3 of the screen tall
+  (ROW_H 250 at 1200 wide, COLS 4). Entries flow top to bottom like newspaper columns: today, continuing into the
+  next column, then tomorrow and later days until the band is full ("+n mere" if not). Today keeps past-faded /
+  next-highlighted; weather rails on the line plus one quiet line per period under the day header.
+- Deploy as panel view `flow` in dev-dashboard (it will sit at the top with empty space below: that is row 1).
+  For production: put it as the first card, full width (sections view: `grid_options: {columns: full}`).
