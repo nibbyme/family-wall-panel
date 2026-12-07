@@ -1,13 +1,13 @@
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 442" width="560" height="442" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 414" width="560" height="414" font-family="sans-serif">
 
-<rect x="0" y="0" width="560" height="156" rx="10" fill="#262626"/>
+<rect x="0" y="0" width="560" height="128" rx="10" fill="#262626"/>
 <text x="14" y="30" font-size="22" fill="#fff">Onsdag <tspan font-size="15" fill="#8fa3b5">9/12</tspan></text>
 
 <text x="546" y="30" font-size="21" text-anchor="end" fill="#9ab">1–5°</text>
 
 <text x="14" y="55" font-size="15" fill="#aab">Regn</text>
-<text x="14" y="78" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, regntøj, vindtæt</text>
+<text x="14" y="78" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, regntøj</text>
 
 
 
@@ -57,10 +57,16 @@
 
 
 
+<rect x="14" y="92" width="135.3" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="109" font-size="14" fill="#ffffff">10:45 V: Øjenlæge</text><rect x="155.3" y="92" width="100.80000000000001" height="24" rx="8" fill="#4a4a4a"/><text x="165.3" y="109" font-size="14" fill="#ffffff">15:00 M: CPH</text><rect x="262.1" y="92" width="142.2" height="24" rx="8" fill="#2f5d3a"/><text x="272.1" y="109" font-size="14" fill="#a8e0b4">Hentes: Restaffald</text><rect x="410.3" y="92" width="100.80000000000001" height="24" rx="8" fill="#1f4a7a"/><text x="420.3" y="109" font-size="14" fill="#9ec5ee">Regn 10.2 mm</text>
 
 
+<rect x="0" y="138" width="560" height="128" rx="10" fill="#262626"/>
+<text x="14" y="168" font-size="22" fill="#fff">Torsdag <tspan font-size="15" fill="#8fa3b5">10/12</tspan></text>
 
+<text x="546" y="168" font-size="21" text-anchor="end" fill="#9ab">1–4°</text>
 
+<text x="14" y="193" font-size="15" fill="#aab">Sol</text>
+<text x="14" y="216" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, vindtæt</text>
 
 
 
@@ -79,16 +85,10 @@
 
 
 
-<rect x="14" y="92" width="135.3" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="109" font-size="14" fill="#ffffff">10:45 V: Øjenlæge</text><rect x="155.3" y="92" width="273.3" height="24" rx="8" fill="#4a4a4a"/><text x="165.3" y="109" font-size="14" fill="#ffffff">11:00 K: Telefonsamtale med Jobcenter</text><rect x="434.6" y="92" width="100.80000000000001" height="24" rx="8" fill="#4a4a4a"/><text x="444.6" y="109" font-size="14" fill="#ffffff">15:00 M: CPH</text><rect x="14" y="120" width="142.2" height="24" rx="8" fill="#2f5d3a"/><text x="24" y="137" font-size="14" fill="#a8e0b4">Hentes: Restaffald</text><rect x="162.2" y="120" width="100.80000000000001" height="24" rx="8" fill="#1f4a7a"/><text x="172.2" y="137" font-size="14" fill="#9ec5ee">Regn 10.9 mm</text><rect x="269.0" y="120" width="93.9" height="24" rx="8" fill="#4a545e"/><text x="279.0" y="137" font-size="14" fill="#d3dae0">Blæst 8 m/s</text>
 
 
-<rect x="0" y="166" width="560" height="128" rx="10" fill="#262626"/>
-<text x="14" y="196" font-size="22" fill="#fff">Torsdag <tspan font-size="15" fill="#8fa3b5">10/12</tspan></text>
 
-<text x="546" y="196" font-size="21" text-anchor="end" fill="#9ab">2–4°</text>
 
-<text x="14" y="221" font-size="15" fill="#aab">Klart</text>
-<text x="14" y="244" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, vindtæt</text>
 
 
 
@@ -105,10 +105,16 @@
 
 
 
+<rect x="14" y="230" width="100.80000000000001" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="247" font-size="14" fill="#ffffff">07:00 M: CPH</text><rect x="120.80000000000001" y="230" width="128.4" height="24" rx="8" fill="#4a4a4a"/><text x="130.8" y="247" font-size="14" fill="#ffffff">17:30 W: Spejder</text><rect x="255.20000000000002" y="230" width="93.9" height="24" rx="8" fill="#4a545e"/><text x="265.20000000000005" y="247" font-size="14" fill="#d3dae0">Blæst 8 m/s</text>
 
 
+<rect x="0" y="276" width="560" height="128" rx="10" fill="#262626"/>
+<text x="14" y="306" font-size="22" fill="#fff">Fredag <tspan font-size="15" fill="#8fa3b5">11/12</tspan></text>
 
+<text x="546" y="306" font-size="21" text-anchor="end" fill="#9ab">0–2°</text>
 
+<text x="14" y="331" font-size="15" fill="#aab">Overskyet</text>
+<text x="14" y="354" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text>
 
 
 
@@ -127,55 +133,16 @@
 
 
 
-<rect x="14" y="258" width="100.80000000000001" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="275" font-size="14" fill="#ffffff">07:00 M: CPH</text><rect x="120.80000000000001" y="258" width="128.4" height="24" rx="8" fill="#4a4a4a"/><text x="130.8" y="275" font-size="14" fill="#ffffff">17:30 W: Spejder</text><rect x="255.20000000000002" y="258" width="93.9" height="24" rx="8" fill="#4a545e"/><text x="265.20000000000005" y="275" font-size="14" fill="#d3dae0">Blæst 8 m/s</text>
 
 
-<rect x="0" y="304" width="560" height="128" rx="10" fill="#262626"/>
-<text x="14" y="334" font-size="22" fill="#fff">Fredag <tspan font-size="15" fill="#8fa3b5">11/12</tspan></text>
 
-<text x="546" y="334" font-size="21" text-anchor="end" fill="#9ab">-2–2°</text>
 
-<text x="14" y="359" font-size="15" fill="#aab">Overskyet</text>
-<text x="14" y="382" font-size="15" fill="#e8d9a8">Overall, hue, vanter, varme støvler</text>
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<rect x="14" y="396" width="204.3" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="413" font-size="14" fill="#ffffff">13:20 K: Opringning fra BUA</text><rect x="224.3" y="396" width="128.4" height="24" rx="8" fill="#4a4a4a"/><text x="234.3" y="413" font-size="14" fill="#ffffff">14:30 Lucia 2026</text><rect x="358.70000000000005" y="396" width="80.1" height="24" rx="8" fill="#2d4a66"/><text x="368.70000000000005" y="413" font-size="14" fill="#bfe3ff">Frost -2°</text>
+<rect x="14" y="368" width="204.3" height="24" rx="8" fill="#4a4a4a"/><text x="24" y="385" font-size="14" fill="#ffffff">13:20 K: Opringning fra BUA</text><rect x="224.3" y="368" width="128.4" height="24" rx="8" fill="#4a4a4a"/><text x="234.3" y="385" font-size="14" fill="#ffffff">14:30 Lucia 2026</text>
 
 
 </svg>

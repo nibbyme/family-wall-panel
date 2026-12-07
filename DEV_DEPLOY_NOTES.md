@@ -47,3 +47,13 @@
 - Settings at the top of the card: initials -> names/colours (K Kristina, M Michael, W William, V Valde, L Lilli),
   drop-off 07:30, pickup 14:00, switch hour 20. Drop-off/pickup only on weekdays.
 - Deploy as a NEW panel view `today` in dev-dashboard (full width). Previews in `previews/today_card_*.png` (mock data).
+
+## 2026-12-07 09:5x UTC (OpenCode loop, AGENTS)
+
+- Pulled `claude/family-day-overview` (49d5cf6 -> latest). New on branch: `family-today-card.yaml` + today previews; no changes to `family_day.yaml`/2day/3day/aula card content.
+- Backed up and recopied `packages/family_day.yaml` to `/homeassistant/packages/` (identical). Config check: valid. Reloaded template+script+automation. No restart.
+- Sensors OK: hourly 48, daily 6, calendar 8, trash 1. Model days=5 (I dag rows=13 ev=1 span=Regn 14–16; I morgen rows=17 ev=1 span=Frost fra 16; Ons/Tors/Fre summary). Saved `debug/model.json`.
+- `script.family_day_husk_generate` ran (`ai_task.openai_ai_task`), completed; `husk=[]` (no actionable items). Saved `debug/husk.json`; model re-saved after husk.
+- DEV `dev-dashboard/tomorrow` (index 8) left as the user-curated prod-ready layout (row1 2day+3day, row2 indkøb card+camera.latest_detection, row3 3 prod Aula child cards). Did NOT overwrite with AGENTS 3-card-only layout to preserve user's "almost ready for production" arrangement; 2day+3day content unchanged/matches repo. `family-aula-card.yaml` not deployed (user chose 3 child Aula cards instead).
+- Render proof (HTTP 200): `debug/card_2day.md`+`.svg` (4864B), `debug/card_3day.md`+`.svg` (2946B), `debug/aula_render.md` (357B).
+- Understanding-issue note (handoff): earlier agent invented a minimal todo-list card (long cross-off list) and simplified Aula markdown instead of copying exact prod cards; also guessed non-existent camera entities (`indkorsel_sub`/`hojre_indkorsel_sub`). Lesson: reuse exact prod card YAML/config for known-good cards, adapt only truly-missing entity IDs, keep layout minimal/noise-free per goal.

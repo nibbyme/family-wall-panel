@@ -25,9 +25,9 @@
 
 <text x="48" y="26" font-size="21" fill="#fff">I dag · Man 7/12</text>
 
-<text x="290" y="26" font-size="19" text-anchor="end" fill="#9ab">-1–8°</text>
+<text x="290" y="26" font-size="19" text-anchor="end" fill="#9ab">-1–7°</text>
 
-<text x="48" y="46" font-size="13" fill="#8fa3b5">0.7 mm · 7 m/s · Regn</text>
+<text x="48" y="46" font-size="13" fill="#8fa3b5">0.4 mm · 7 m/s · Regn</text>
 
 
 
@@ -68,16 +68,10 @@
 
 
 
+<rect x="44" y="282" width="8" height="24" fill="rgba(55,138,221,0.55)"/>
 
 
-
-<rect x="44" y="258" width="8" height="24" fill="rgba(55,138,221,0.635)"/>
-
-
-<rect x="44" y="282" width="8" height="24" fill="rgba(55,138,221,0.5650000000000001)"/>
-
-
-<rect x="44" y="306" width="8" height="24" fill="rgba(55,138,221,0.5)"/>
+<rect x="44" y="306" width="8" height="24" fill="rgba(55,138,221,0.53)"/>
 
 
 
@@ -100,13 +94,11 @@
 
 
 
-<text x="96" y="273" font-size="12" fill="#7fb6f2">Regn 13–16</text>
+<text x="96" y="297" font-size="12" fill="#7fb6f2">Regn 14–16</text>
 
 
 
-<text x="88" y="144" font-size="17" text-anchor="end" fill="#fff">5°</text>
-
-<text x="88" y="240" font-size="17" text-anchor="end" fill="#fff">5°</text>
+<text x="88" y="240" font-size="17" text-anchor="end" fill="#fff">4°</text>
 
 <text x="88" y="336" font-size="17" text-anchor="end" fill="#fff">5°</text>
 
@@ -122,8 +114,8 @@
 
 
 
-<line x1="44" x2="294" y1="158.39999999999998" y2="158.39999999999998" stroke="#f0b429" stroke-width="2"/>
-<text x="290" y="154.39999999999998" font-size="12" text-anchor="end" fill="#f0b429">Nu</text>
+<line x1="44" x2="294" y1="206.0" y2="206.0" stroke="#f0b429" stroke-width="2"/>
+<text x="290" y="202.0" font-size="12" text-anchor="end" fill="#f0b429">Nu</text>
 
 
 
@@ -133,7 +125,7 @@
 
 <text x="548" y="26" font-size="19" text-anchor="end" fill="#9ab">-1–6°</text>
 
-<text x="306" y="46" font-size="13" fill="#8fa3b5">0.0 mm · 4 m/s · Delvist skyet</text>
+<text x="306" y="46" font-size="13" fill="#8fa3b5">0.0 mm · 3 m/s · Delvist skyet</text>
 
 
 
@@ -218,11 +210,18 @@
 
 <text x="346" y="144" font-size="17" text-anchor="end" fill="#fff">1°</text>
 
-<text x="346" y="240" font-size="17" text-anchor="end" fill="#fff">3°</text>
+<text x="346" y="240" font-size="17" text-anchor="end" fill="#fff">2°</text>
 
 <text x="346" y="336" font-size="17" text-anchor="end" fill="#fff">0°</text>
 
 <text x="346" y="432" font-size="17" text-anchor="end" fill="#fff">-1°</text>
+
+
+
+
+<rect x="430" y="210.0" width="116" height="24" rx="5" fill="#fff" fill-opacity="0.17" stroke="#ddd" stroke-width="1"/>
+
+<text x="436" y="227.0" font-size="14" fill="#fff">11:00 K: Telef…</text>
 
 
 
