@@ -39,3 +39,11 @@
 - DEV `dev-dashboard/tomorrow` (index 8) rebuilt with 3 cards (content unchanged, grid-wrapped): 1) `family-2day-card.yaml` (full width), 2) `family-3day-card.yaml`, 3) `family-aula-card.yaml`. Old single-day card removed from DEV.
 - Render proof (HTTP 200): `debug/card_2day.md`+`debug/card_2day.svg` (4873B), `debug/card_3day.md`+`debug/card_3day.svg` (3468B), `debug/aula_render.md`.
 - Tablet: see 2-day hourly timeline (today+tomorrow) on top, 3-day summary below, Aula below that.
+
+## 2026-12-07 Claude (today card)
+- New `dashboards/family-today-card.yaml`: compressed timeline for today. Past items fade, the next item is big with a
+  countdown ("om 1 t 30 m"), weather shown as coloured rails on the timeline (rain blue, frost light, wind grey, max 2)
+  with one legend line. Right column: temperature now + chips (waste, Husk, alerts). Switches to tomorrow at 20:00.
+- Settings at the top of the card: initials -> names/colours (K Kristina, M Michael, W William, V Valde, L Lilli),
+  drop-off 07:30, pickup 14:00, switch hour 20. Drop-off/pickup only on weekdays.
+- Deploy as a NEW panel view `today` in dev-dashboard (full width). Previews in `previews/today_card_*.png` (mock data).

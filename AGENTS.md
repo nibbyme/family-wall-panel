@@ -10,7 +10,7 @@ The user wants fast iteration with very little interaction. Being too careful is
 
 - Live HA config path is `/homeassistant` (not `/config`). Use it.
 - `packages: !include_dir_named packages` is already in configuration.yaml.
-- Sandbox dashboard: `dev-dashboard`, view `tomorrow` (index 8). Deploy and redeploy here freely.
+- Sandbox dashboard: `dev-dashboard`. Views `tomorrow` (index 8, user-arranged) and `today` (panel, today card). Deploy and redeploy here freely.
 - All entity IDs in this repo are confirmed to exist. No need to re-check them each time.
   Re-check only if a template renders empty or errors.
 - Repo: `nibbyme/family-wall-panel`, branch `claude/family-day-overview`. Push there. No PR needed.
@@ -19,7 +19,7 @@ The user wants fast iteration with very little interaction. Being too careful is
 
 - Copy files from this repo into `/homeassistant/packages/` and overwrite earlier versions of them.
 - Reload with `template.reload`, `script.reload`, `automation.reload`.
-- Rewrite, reset or rebuild the `tomorrow` view of `dev-dashboard`, including wrapping cards in a valid view.
+- Create, rewrite or rebuild the `today` view of `dev-dashboard`. Only touch `tomorrow` when a step says so.
 - Small fixes to our own files when something breaks (entity ID, unit conversion, quoting, view wrapper,
   a Jinja error). Commit every fix to the repo so Claude can see it.
 - Create backup copies of anything you overwrite (`*.bak_<timestamp>`), silently.
@@ -52,16 +52,14 @@ Everything else: just do it.
    (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
    If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
    Save the husk list to `debug/husk.json`. Wait ~30 seconds after the husk event, then re-read the model sensor.
-6. Deploy THREE cards as Manual markdown cards in the DEV `tomorrow` view (content unchanged):
-   - `dashboards/family-2day-card.yaml`: today and tomorrow (layout A). FIRST, full width.
-   - `dashboards/family-3day-card.yaml`: the three days after that. SECOND, full width, directly below the first.
-   - `dashboards/family-aula-card.yaml`: the full Aula messages. THIRD, below or beside.
-   `dashboards/family-day-card.yaml` is the OLD single-day card. Do not deploy it. Remove it from DEV if it is there.
+6. Deploy in DEV (`dev-dashboard`):
+   - **NEW view `today`** (title "I dag", path `today`, `type: panel`): exactly ONE card, the Manual markdown card from
+     `dashboards/family-today-card.yaml` (content unchanged). Panel type makes it full width, which is the point:
+     the card's text is sized for full width. Create the view if it does not exist, otherwise replace its card.
+   - Leave the `tomorrow` view as the user arranged it (2day, 3day, Indkøb, camera, Aula). Do not rebuild it.
 7. **Render proof (you cannot take screenshots, so do this instead):**
-   - POST each card's `content:` text to the HA template API (`/api/template`). Save the responses to
-     `debug/card_2day.md`, `debug/card_3day.md` and `debug/aula_render.md`.
-   - The 2day and 3day outputs contain `data:image/svg+xml;base64,...`. Decode each base64 string into
-     `debug/card_2day.svg` and `debug/card_3day.svg`.
+   - POST the today card's `content:` text to the HA template API (`/api/template`). Save the response to
+     `debug/card_today.md` and decode the `data:image/svg+xml;base64,...` part into `debug/card_today.svg`.
    - If the template API returns an error, save the error text to `debug/card_render_error.txt`.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
