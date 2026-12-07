@@ -65,3 +65,10 @@
   Tested against a fake HA websocket/REST server (large fragmented frames, ping, replace, other views untouched).
 - Card v3: names scale to fit instead of being cut, countdown on its own line, rails never hidden under dots,
   version tag `today-v3` bottom right. Previews regenerated from the real `debug/model.json` (11:07 and 20:30).
+
+## 2026-12-07 Claude (row card)
+- New `dashboards/family-row-card.yaml` (row-v2): one full-width row of day columns. Today first with the same
+  focus logic as the today card; later days as narrow columns with time above a 2-line name. Each column's width
+  follows its content; days are added until the row is full (typically 3-4 of the model's 5). Tag shows e.g. `row-v2 · 4d`.
+- `tools/deploy_today.py` now takes `--card --view --title`; debug files are `debug/card_<view>.md/.svg`.
+- Deploy as panel view `row` in dev-dashboard. Previews: `previews/row_card_*.png`.

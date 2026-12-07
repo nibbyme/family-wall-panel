@@ -5,7 +5,7 @@
 ## Hard rule: you deploy, you do not design
 Cards in `dashboards/` are finished designs made and tested by Claude. Deploy them byte for byte with the script.
 Never write your own version of a card, never "simplify" one, never turn one into a text list, never add AI text cards.
-The expected look of the today card is in `previews/today_card_*.png`. If the tablet looks different, that is a bug to
+The expected look is in `previews/today_card_*.png` and `previews/row_card_*.png`. If the tablet looks different, that is a bug to
 report, not something to redesign. Each card shows a small version tag bottom right (e.g. `today-v3`).
 
 You work on the DEV dashboard of this Home Assistant. DEV is a sandbox: breaking it costs nothing and is
@@ -60,11 +60,12 @@ Everything else: just do it.
    (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
    If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
    Save the husk list to `debug/husk.json`. Wait ~30 seconds after the husk event, then re-read the model sensor.
-6. **Deploy the today card with the script, nothing else:**
-   `python3 tools/deploy_today.py`
+6. **Deploy the cards with the script, nothing else** (run both):
+   `python3 tools/deploy_today.py`  (today card -> view `today`)
+   `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
-   panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. It must end with
-   `OK: /dev-dashboard/today shows today-vN (verified)`. If it prints `FAILED: ...`, do not work around it by hand:
+   panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
+   `OK: /dev-dashboard/<view> shows <version> (verified)`. If it prints `FAILED: ...`, do not work around it by hand:
    put the full output in `debug/deploy_error.txt`, commit, and report it.
    Leave the `tomorrow` view as the user arranged it. Do not rebuild it.
 7. **Find the old AI briefing card.** The user saw an old text card titled with the date, AI chips like
@@ -73,6 +74,8 @@ Everything else: just do it.
    `debug/old_cards.md`. Remove it only if it is in `dev-dashboard`. Do NOT touch it on other dashboards: report it.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
+   Push uses the git credential helper the user set up. Never ask for, print or embed a token.
+   If the push fails with an authentication error, write "push auth failed" in your report and stop there.
 10. Report back in at most 8 lines: what you did, what worked, anything that failed with the exact error.
 
 Claude reads the repo to see your result, so the commit and the `debug/` files are how you communicate.

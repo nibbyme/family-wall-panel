@@ -6,6 +6,7 @@ Standard library only (no pip installs needed). Run from anywhere:
     python3 tools/deploy_today.py                 # deploy to dev-dashboard, view "today"
     python3 tools/deploy_today.py --dry-run       # only render the card and save debug files
     python3 tools/deploy_today.py --dashboard X   # another dashboard (url_path)
+    python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge
 
 Connection:
   * Inside a Home Assistant add-on (OpenCode, Terminal) SUPERVISOR_TOKEN is set: uses http://supervisor/core.
@@ -178,9 +179,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dashboard', default='dev-dashboard')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--card', default=CARD)
+    ap.add_argument('--view', default='today')
+    ap.add_argument('--title', default='I dag')
     a = ap.parse_args()
 
-    content = read_card(CARD)
+    card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
+    content = read_card(card)
+    VIEW.update({'path': a.view, 'title': a.title})
+    tag = a.view
     m = re.search(r"VERSION = '([^']+)'", content)
     version = m.group(1) if m else 'unknown'
     print('card %s, %d chars' % (version, len(content)))
@@ -190,15 +197,15 @@ def main():
     # render proof
     out = rest(base, tok, '/api/template', {'template': content})
     os.makedirs(DEBUG, exist_ok=True)
-    open(os.path.join(DEBUG, 'card_today.md'), 'w', encoding='utf-8').write(out)
+    open(os.path.join(DEBUG, 'card_%s.md' % tag), 'w', encoding='utf-8').write(out)
     mm = re.search(r'base64,([A-Za-z0-9+/=]+)', out)
     if not mm:
         fail('rendered card has no SVG image. First 300 chars: ' + out[:300], 6)
     svg = base64.b64decode(mm.group(1)).decode('utf-8')
-    open(os.path.join(DEBUG, 'card_today.svg'), 'w', encoding='utf-8').write(svg)
+    open(os.path.join(DEBUG, 'card_%s.svg' % tag), 'w', encoding='utf-8').write(svg)
     if version not in svg:
         fail('rendered SVG does not contain the version tag %s' % version, 6)
-    print('rendered OK, svg %d bytes -> debug/card_today.svg' % len(svg))
+    print('rendered OK, svg %d bytes -> debug/card_%s.svg' % (len(svg), tag))
     if a.dry_run:
         print('OK (dry run, nothing deployed)')
         return
@@ -216,17 +223,17 @@ def main():
     idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)
     if idx is None:
         views.append(view)
-        print('view "today" created')
+        print('view "%s" created' % a.view)
     else:
         views[idx] = view
-        print('view "today" replaced')
+        print('view "%s" replaced' % a.view)
     ha.call(type='lovelace/config/save', url_path=a.dashboard, config=cfg)
 
     back = ha.call(type='lovelace/config', url_path=a.dashboard, force=True)
     v = next((v for v in back.get('views', []) if v.get('path') == VIEW['path']), None)
     if not v or v.get('type') != 'panel' or len(v.get('cards', [])) != 1 or v['cards'][0].get('content') != content:
         fail('verification: saved view does not match the repo card', 7)
-    print('OK: /%s/today shows %s (verified)' % (a.dashboard, version))
+    print('OK: /%s/%s shows %s (verified)' % (a.dashboard, a.view, version))
 
 
 if __name__ == '__main__':
