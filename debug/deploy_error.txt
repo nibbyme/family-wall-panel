@@ -1,16 +1,32 @@
 === deploy today ===
 card today-v3, 9136 chars
-FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN
-EXIT=2
+connected to http://homeassistant:8123
+rendered OK, svg 1612 bytes -> debug/card_today.svg
+backup -> /run/opencode-v2/home/.family_wall_backups/dev-dashboard.20261207-143233.json
+view "today" replaced
+OK: /dev-dashboard/today shows today-v3 (verified)
+EXIT=0
 === deploy row ===
 card row-v2, 12850 chars
-FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN
-EXIT=2
+connected to http://homeassistant:8123
+rendered OK, svg 5752 bytes -> debug/card_row.svg
+backup -> /run/opencode-v2/home/.family_wall_backups/dev-dashboard.20261207-143234.json
+view "row" created
+OK: /dev-dashboard/row shows row-v2 (verified)
+EXIT=0
 === deploy flow ===
 card flow-v1, 11407 chars
-FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN
-EXIT=2
+connected to http://homeassistant:8123
+rendered OK, svg 6283 bytes -> debug/card_flow.svg
+backup -> /run/opencode-v2/home/.family_wall_backups/dev-dashboard.20261207-143235.json
+view "flow" created
+OK: /dev-dashboard/flow shows flow-v1 (verified)
+EXIT=0
 === deploy wall ===
 card stack-v1, 12142 chars
-FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN
-EXIT=2
+connected to http://homeassistant:8123
+rendered OK, svg 4766 bytes -> debug/card_wall.svg
+backup -> /run/opencode-v2/home/.family_wall_backups/dev-dashboard.20261207-143236.json
+view "wall" created
+OK: /dev-dashboard/wall shows stack-v1 (verified)
+EXIT=0

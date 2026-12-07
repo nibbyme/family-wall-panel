@@ -114,3 +114,16 @@
 - Husk: `script.family_day_husk_generate` now uses `ai_task.openai_ai_task` (Google AI Task fails: Gemini free tier, no billing).
 - `tools/deploy_today.py`: reads a long-lived HA token from `HA_TOKEN` or `~/.ha_token`, and finds the HA address itself
   (HA_URL, else homeassistant:8123, homeassistant.local:8123, localhost:8123, 192.168.1.195:8123). Clear message if the token is rejected.
+
+## 2026-12-07 14:29–14:33 UTC (OpenCode loop, AGENTS v86b64a1)
+
+- Pulled `claude/family-day-overview` (86b64a1). HA token saved to `~/.ha_token` (600) per user; not committed.
+- `packages/family_day.yaml` recopied to `/homeassistant/packages/` (identical, includes OpenAI ai_task pin), backup `family_day.yaml.bak_20261207_152941` (approx). Config valid; template/script/automation reloaded; 60s wait. No restart.
+- Sensors OK: hourly 48, daily 6, calendar 8, trash 1, model days 5 (state 2026-12-07 15:32). Saved `debug/model.json`.
+- `script.family_day_husk_generate` ran with `ai_task.openai_ai_task` (pinned) and completed; `sensor.family_day_husk` returned `[]` (no husk items). Saved `debug/husk.json`.
+- Deploy step 6 (all OK via script, connected http://homeassistant:8123, token from ~/.ha_token):
+  - `/dev-dashboard/today` -> today-v3 verified (panel, 1 card). Render `debug/card_today.svg`.
+  - `/dev-dashboard/row` -> row-v2 verified (panel, 1 card). Render `debug/card_row.svg`.
+  - `/dev-dashboard/flow` -> flow-v1 verified (panel, 1 card). Render `debug/card_flow.svg`.
+  - `/dev-dashboard/wall` -> stack-v1 verified (sections, first section replaced only, from `tomorrow`). Render `debug/card_wall.svg`.
+- Step 7: no `family_overview` found in dev-dashboard. `tomorrow` untouched (sections [2,2,3] intact). `wall` sections [1,2,3].

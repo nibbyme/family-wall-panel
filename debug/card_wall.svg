@@ -1,0 +1,233 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 760" width="420" height="760" font-family="sans-serif">
+
+
+<rect x="2" y="2" width="416" height="233.75" rx="14" fill="#1d242c"/>
+
+
+<rect x="64" y="114.75" width="4" height="60.0" fill="#3a3a3a"/>
+
+
+
+
+
+
+
+
+
+<rect x="2" y="241.75" width="416" height="195.3" rx="14" fill="#1b1b1b"/>
+
+
+<rect x="64" y="332.0" width="4" height="81.55000000000001" fill="#3a3a3a"/>
+
+
+
+
+
+
+
+
+
+<rect x="2" y="443.05" width="416" height="241.99999999999994" rx="14" fill="#1b1b1b"/>
+
+
+<rect x="64" y="568.55" width="4" height="93.0" fill="#3a3a3a"/>
+
+
+
+
+
+
+
+
+
+
+<text x="14" y="50" font-size="40" fill="#fff">I dag <tspan font-size="19" fill="#8fa3b5">7/12</tspan></text>
+<text x="406" y="50" font-size="30" text-anchor="end" fill="#9ab">-1–7°</text>
+
+<text x="14" y="84.1875" font-size="19" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text>
+
+
+
+
+
+
+
+
+
+<g opacity="0.35">
+<text x="54" y="119.75" font-size="14" text-anchor="end" fill="#aaa">07:30</text>
+<circle cx="66" cy="114.75" r="5" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="120.87" font-size="17" fill="#fff">Aflevering</text>
+
+</g>
+
+
+
+
+
+<g opacity="0.35">
+<text x="54" y="149.75" font-size="14" text-anchor="end" fill="#aaa">11:00</text>
+<circle cx="66" cy="144.75" r="5" fill="#c58af9" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="150.87" font-size="17" fill="#fff">Kristina: Psykolog</text>
+
+</g>
+
+
+
+
+
+<g opacity="0.35">
+<text x="54" y="179.75" font-size="14" text-anchor="end" fill="#aaa">14:00</text>
+<circle cx="66" cy="174.75" r="5" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="180.87" font-size="17" fill="#fff">Afhentning</text>
+
+</g>
+
+
+
+
+
+<text x="404" y="223.75" font-size="32" text-anchor="end" fill="#fff">5° <tspan font-size="15" fill="#8fa3b5">nu</tspan></text>
+
+
+
+
+
+<text x="14" y="273.75" font-size="25" fill="#fff">I morgen <tspan font-size="12" fill="#8fa3b5">8/12</tspan></text>
+<text x="406" y="273.75" font-size="20" text-anchor="end" fill="#9ab">-2–6°</text>
+
+<text x="14" y="301.6875" font-size="15" fill="#e8d9a8">Overall, hue, vanter, varme støvler</text>
+
+
+
+
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="337.0" font-size="16" text-anchor="end" fill="#aaa">07:30</text>
+<circle cx="66" cy="332.0" r="7" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="338.84" font-size="19" fill="#fff">Aflevering</text>
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="377.775" font-size="16" text-anchor="end" fill="#aaa">11:00</text>
+<circle cx="66" cy="372.775" r="7" fill="#c58af9" stroke="#1b1b1b" stroke-width="2"/>
+
+
+<text x="82" y="369.12" font-size="17" fill="#fff">Kristina: Telefonsamtale med</text>
+
+<text x="82" y="388.66999999999996" font-size="17" fill="#fff">Jobcenter</text>
+
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="418.55" font-size="16" text-anchor="end" fill="#aaa">14:00</text>
+<circle cx="66" cy="413.55" r="7" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="420.39" font-size="19" fill="#fff">Afhentning</text>
+
+</g>
+
+
+
+
+
+
+
+
+<text x="14" y="475.05" font-size="25" fill="#fff">Onsdag <tspan font-size="12" fill="#8fa3b5">9/12</tspan></text>
+<text x="406" y="475.05" font-size="20" text-anchor="end" fill="#9ab">4–4°</text>
+
+
+
+
+
+
+<rect x="12" y="493.05" width="396" height="22" rx="8" fill="#2f5d3a"/>
+<text x="24" y="509.5" font-size="15" fill="#a8e0b4">Hentes: Restaffald</text>
+
+
+
+
+
+<rect x="12" y="520.05" width="396" height="22" rx="8" fill="#1f4a7a"/>
+<text x="24" y="536.5" font-size="15" fill="#9ec5ee">Regn 9.7 mm</text>
+
+
+
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="573.55" font-size="16" text-anchor="end" fill="#aaa">07:30</text>
+<circle cx="66" cy="568.55" r="7" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="575.39" font-size="19" fill="#fff">Aflevering</text>
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="604.55" font-size="16" text-anchor="end" fill="#aaa">10:45</text>
+<circle cx="66" cy="599.55" r="7" fill="#7fd18b" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="606.39" font-size="19" fill="#fff">Valde: Øjenlæge</text>
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="635.55" font-size="16" text-anchor="end" fill="#aaa">14:00</text>
+<circle cx="66" cy="630.55" r="7" fill="#ffcc33" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="637.39" font-size="19" fill="#fff">Afhentning</text>
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="666.55" font-size="16" text-anchor="end" fill="#aaa">15:00</text>
+<circle cx="66" cy="661.55" r="7" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="668.39" font-size="19" fill="#fff">Michael: CPH</text>
+
+</g>
+
+
+
+
+
+
+<text x="406" y="754" font-size="14" text-anchor="end" fill="#999">+8 mere</text>
+
+<text x="6" y="758" font-size="9" fill="#444">stack-v1</text>
+</svg>
