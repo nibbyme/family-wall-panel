@@ -40,7 +40,8 @@ The user wants fast iteration with very little interaction. Being too careful is
 2. Touching any dashboard other than `dev-dashboard` (production, `family-today`, the tablet's start page).
 3. Changing or deleting anything not created from this repo: other automations, scripts, integrations, devices.
 4. Anything physical or security related (locks, alarms, cameras, garage, heating).
-5. Printing, storing or committing a token, password or `secrets.yaml`. Never.
+5. Committing a token, password or `secrets.yaml` to the repo. Never. (Exception: if the user gives you a GitHub token in chat,
+   store it with `git config credential.helper store` outside the repo without asking, and never commit or echo it back.)
 
 Everything else: just do it.
 
@@ -77,12 +78,11 @@ Everything else: just do it.
    `debug/old_cards.md`. Remove it only if it is in `dev-dashboard`. Do NOT touch it on other dashboards: report it.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
-   Push uses a git credential file the user created with the File editor: `/homeassistant/git-credentials-familywall`
-   (if your container mounts the config elsewhere, the same file name under that folder). If `git config credential.helper`
-   is empty or points elsewhere in this repo, run once:
-   `git config credential.helper 'store --file=/homeassistant/git-credentials-familywall'`
+   Push uses git's credential store. If the user gave you a token, save it once:
+   `git config credential.helper store` and write `https://nibbyme:<token>@github.com` to `~/.git-credentials`
+   (or use `/homeassistant/git-credentials-familywall` with `store --file=...` if the user created that file instead).
    `git config user.name OpenCode && git config user.email opencode@local`
-   Never open, cat, print, copy or commit that file. Never ask for, print or embed a token.
+   Never commit the credential file or print the token in reports or commits.
    If the push fails with an authentication error, write "push auth failed" in your report and stop there.
 10. Report back in at most 8 lines: what you did, what worked, anything that failed with the exact error.
 
