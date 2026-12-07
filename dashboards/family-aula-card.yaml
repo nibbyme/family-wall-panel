@@ -1,0 +1,16 @@
+type: markdown
+title: Aula
+content: |
+  {% set ns = namespace(any=false) %}
+  {% for n, ent in [('William', 'input_text.aula_summary_william'), ('Valde', 'input_text.aula_summary_valde'), ('Lilli', 'input_text.aula_summary_lilli')] %}
+  {% set txt = states(ent) %}
+  {% if txt not in ['', 'unknown', 'unavailable'] %}
+  {% set ns.any = true %}
+  ### {{ n }}
+  {{ txt | replace('\n', '  \n') }}
+
+  {% endif %}
+  {% endfor %}
+  {% if not ns.any %}
+  Ingen beskeder fra Aula.
+  {% endif %}

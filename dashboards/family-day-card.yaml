@@ -16,10 +16,12 @@ content: |
   {% for e in (state_attr('sensor.family_day_calendar', 'events') or []) %}
   {% set allday = (e.s | length) == 10 %}
   {% if (allday and e.s[:10] <= ds and ds < e.e[:10]) or ((not allday) and e.s[:10] == ds) %}
-  {% set ev.l = ev.l + [{'k': '00:00' if allday else e.s[11:16], 'hf': none if allday else ((e.s[11:13] | int(0)) + (e.s[14:16] | int(0)) / 60), 'allday': allday, 'title': e.title, 'svg': e.title | replace('&', '+') | replace('<', '') | replace('>', '') | truncate(24, true, '…')}] %}
+  {% set ev.l = ev.l + [{'k': '00:00' if allday else e.s[11:16], 'hf': none if allday else ((e.s[11:13] | int(0)) + (e.s[14:16] | int(0)) / 60), 'allday': allday, 'title': e.title, 'svg': e.title | replace('&', '+') | replace('<', '') | replace('>', '') | truncate(20, true, '…')}] %}
   {% endif %}
   {% endfor %}
   {% set evs = ev.l | sort(attribute='k') %}
+  {% set want = 'i morgen' if after else 'i dag' %}
+  {% set hk = (state_attr('sensor.family_day_husk', 'husk') or []) | selectattr('when', 'eq', want) | list %}
   ## {{ 'I morgen' if after else 'I dag' }} · {{ dn }} {{ day.day }}/{{ day.month }}
 
   {% if is_state('binary_sensor.skybrud_varsel', 'on') %}
@@ -36,7 +38,6 @@ content: |
   {% set hi = lo + 6 if hi0 - lo < 6 else hi0 %}
   {% set mm = rows.l | map(attribute='rain') | sum %}
   {% set wmax = rows.l | map(attribute='wind') | max %}
-  {% set gmax = rows.l | map(attribute='gust') | max %}
   {% set win = rows.l | selectattr('h', 'in', [7, 8, 14, 15, 16]) | list %}
   {% set src = win if win | length > 0 else rows.l %}
   {% set tc = src | map(attribute='temp') | min %}
@@ -44,77 +45,64 @@ content: |
   {% set windy = (src | map(attribute='wind') | max) >= 8 or (src | map(attribute='gust') | max) >= 14 %}
   {% set base = 'Overall/vinterjakke, hue, vanter, varme støvler' if tc < 0 else 'Varm jakke, hue, tynde handsker, foret fodtøj' if tc < 8 else 'Let jakke eller fleece, lange bukser' if tc < 14 else 'Tyndt lag, trøje i tasken' if tc < 20 else 'Korte ærmer, solhat' %}
   {% set p = namespace(s='') %}
-  {% for r in rows.l %}{% set p.s = p.s ~ (34 + (r.h - 6) * 39.5) ~ ',' ~ ((146 - (r.temp - lo) / (hi - lo) * 80) | round(1)) ~ ' ' %}{% endfor %}
+  {% for r in rows.l %}{% set p.s = p.s ~ (40 + (r.h - 6) * 31.75) ~ ',' ~ ((240 - (r.temp - lo) / (hi - lo) * 105) | round(1)) ~ ' ' %}{% endfor %}
   {% set svg %}
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 246" width="680" height="246" font-family="sans-serif">
-  <rect x="93.3" y="62" width="39.5" height="144" rx="4" fill="#378ADD" fill-opacity="0.18"/>
-  <rect x="350" y="62" width="98.8" height="144" rx="4" fill="#378ADD" fill-opacity="0.18"/>
-  <text x="113" y="242" font-size="11" text-anchor="middle" fill="#7fb2e8">Aflevering</text>
-  <text x="399.4" y="242" font-size="11" text-anchor="middle" fill="#7fb2e8">Afhentning</text>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" font-family="sans-serif">
+  <text x="40" y="28" font-size="24" fill="#eee"><tspan fill="#f08a5d">{{ temps | min | round(0) | int }}–{{ temps | max | round(0) | int }}°</tspan><tspan dx="22" fill="#7fb2e8">{{ mm | round(1) }} mm</tspan><tspan dx="22" fill="#b8c4d0">{{ wmax | round(0) | int }} m/s</tspan></text>
+  <rect x="87.6" y="100" width="31.75" height="200" rx="4" fill="#378ADD" fill-opacity="0.2"/>
+  <rect x="294" y="100" width="79.4" height="200" rx="4" fill="#378ADD" fill-opacity="0.2"/>
+  <text x="103.5" y="348" font-size="15" text-anchor="middle" fill="#7fb2e8">Aflev.</text>
+  <text x="333.7" y="348" font-size="15" text-anchor="middle" fill="#7fb2e8">Afhentning</text>
   {% for g in [lo + 1, (lo + hi) / 2, hi - 1] %}
-  {% set gy = (146 - (g - lo) / (hi - lo) * 80) | round(1) %}
-  <line x1="34" x2="666" y1="{{ gy }}" y2="{{ gy }}" stroke="#666" stroke-width="0.5" stroke-dasharray="3 3"/>
-  <text x="28" y="{{ gy + 4 }}" font-size="11" text-anchor="end" fill="#aaa">{{ g | round(0) | int }}°</text>
+  {% set gy = (240 - (g - lo) / (hi - lo) * 105) | round(1) %}
+  <line x1="40" x2="548" y1="{{ gy }}" y2="{{ gy }}" stroke="#666" stroke-width="0.8" stroke-dasharray="4 4"/>
+  <text x="34" y="{{ gy + 5 }}" font-size="15" text-anchor="end" fill="#aaa">{{ g | round(0) | int }}°</text>
   {% endfor %}
   {% for h in range(6, 23, 2) %}
-  <text x="{{ 34 + (h - 6) * 39.5 }}" y="224" font-size="11" text-anchor="middle" fill="#aaa">{{ '%02d' | format(h) }}</text>
+  <text x="{{ 40 + (h - 6) * 31.75 }}" y="324" font-size="16" text-anchor="middle" fill="#bbb">{{ '%02d' | format(h) }}</text>
   {% endfor %}
   {% for r in rows.l if r.rain >= 0.1 %}
-  {% set bh = [r.rain / 5 * 40, 40] | min %}
-  {% set bh = [bh, 2] | max %}
-  <rect x="{{ 34 + (r.h - 6) * 39.5 - 13 }}" y="{{ 206 - bh }}" width="26" height="{{ bh }}" rx="3" fill="#378ADD"/>
-  <text x="{{ 34 + (r.h - 6) * 39.5 }}" y="{{ 206 - bh - 4 }}" font-size="11" text-anchor="middle" fill="#9ec5ee">{{ r.rain | round(1) }}</text>
+  {% set bh = [[r.rain / 5 * 48, 48] | min, 3] | max %}
+  <rect x="{{ 40 + (r.h - 6) * 31.75 - 11 }}" y="{{ 300 - bh }}" width="22" height="{{ bh }}" rx="3" fill="#378ADD"/>
+  <text x="{{ 40 + (r.h - 6) * 31.75 }}" y="{{ 300 - bh - 5 }}" font-size="14" text-anchor="middle" fill="#9ec5ee">{{ r.rain | round(1) }}</text>
   {% endfor %}
-  <polyline points="{{ p.s }}" fill="none" stroke="#D85A30" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="{{ p.s }}" fill="none" stroke="#D85A30" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
   {% for r in rows.l if r.h in [8, 12, 16, 20] %}
-  {% set cy = (146 - (r.temp - lo) / (hi - lo) * 80) | round(1) %}
-  <circle cx="{{ 34 + (r.h - 6) * 39.5 }}" cy="{{ cy }}" r="4" fill="#D85A30"/>
-  <text x="{{ 34 + (r.h - 6) * 39.5 }}" y="{{ cy - 9 }}" font-size="12" text-anchor="middle" fill="#eee">{{ r.temp | round(0) | int }}°</text>
+  {% set cy = (240 - (r.temp - lo) / (hi - lo) * 105) | round(1) %}
+  <circle cx="{{ 40 + (r.h - 6) * 31.75 }}" cy="{{ cy }}" r="5.5" fill="#D85A30"/>
+  <text x="{{ 40 + (r.h - 6) * 31.75 }}" y="{{ cy - 12 }}" font-size="22" text-anchor="middle" fill="#fff">{{ r.temp | round(0) | int }}°</text>
   {% endfor %}
   {% if not after and 6 <= now().hour <= 22 %}
-  {% set nx = 34 + (now().hour + now().minute / 60 - 6) * 39.5 %}
-  <line x1="{{ nx }}" x2="{{ nx }}" y1="62" y2="206" stroke="#f0b429" stroke-width="1.5"/>
-  <text x="{{ nx }}" y="58" font-size="11" text-anchor="middle" fill="#f0b429">Nu</text>
+  {% set nx = 40 + (now().hour + now().minute / 60 - 6) * 31.75 %}
+  <line x1="{{ nx }}" x2="{{ nx }}" y1="100" y2="300" stroke="#f0b429" stroke-width="2"/>
+  <text x="{{ nx }}" y="94" font-size="15" text-anchor="middle" fill="#f0b429">Nu</text>
   {% endif %}
   {% for e in evs if e.hf is not none and 6 <= e.hf <= 22 %}
-  {% set px = 34 + (e.hf - 6) * 39.5 %}
-  {% set ly = 14 + (loop.index0 % 2) * 16 %}
-  <line x1="{{ px }}" x2="{{ px }}" y1="{{ ly + 4 }}" y2="206" stroke="#ddd" stroke-width="1" stroke-dasharray="2 3"/>
-  <circle cx="{{ px }}" cy="{{ ly }}" r="4" fill="#ddd"/>
-  <text x="{{ px + (-8 if px > 520 else 8) }}" y="{{ ly + 4 }}" font-size="12" text-anchor="{{ 'end' if px > 520 else 'start' }}" fill="#eee">{{ e.k }} {{ e.svg }}</text>
+  {% set px = 40 + (e.hf - 6) * 31.75 %}
+  {% set ly = 56 + (loop.index0 % 2) * 22 %}
+  <line x1="{{ px }}" x2="{{ px }}" y1="{{ ly + 5 }}" y2="300" stroke="#ddd" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <circle cx="{{ px }}" cy="{{ ly }}" r="5" fill="#fff"/>
+  <text x="{{ px + (-10 if px > 330 else 10) }}" y="{{ ly + 6 }}" font-size="17" text-anchor="{{ 'end' if px > 330 else 'start' }}" fill="#fff">{{ e.k }} {{ e.svg }}</text>
   {% endfor %}
   </svg>
   {% endset %}
-  🌡️ **{{ temps | min | round(0) | int }}–{{ temps | max | round(0) | int }}°** · 🌧️ **{{ mm | round(1) }} mm** · 💨 **{{ wmax | round(0) | int }} m/s** (stød {{ gmax | round(0) | int }})
-
   <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
 
-  {% for r in rows.l if r.h in [7, 9, 12, 15, 18] %}{{ '%02d' | format(r.h) }}:00 {{ r.temp | round(0) | int }}°{% if r.rain >= 0.1 %} ({{ r.rain | round(1) }} mm){% endif %}{{ ' · ' if not loop.last }}{% endfor %}
-
-  👕 **Tøj:** {{ base }}{{ ', regntøj og gummistøvler' if wet }}{{ ', vindtæt yderlag' if windy }}.
+  ### 👕 {{ base }}{{ ', regntøj og gummistøvler' if wet }}{{ ', vindtæt yderlag' if windy }}
   {% else %}
   Timeprognosen er ikke hentet endnu.
   {% endif %}
 
+  {% if hk | length > 0 %}
+  ### 🎒 Husk
+  {% for h in hk %}
+  - **{{ h.kid }}:** {{ h.text }}
+  {% endfor %}
+  {% endif %}
+
+  {% if evs | length > 0 %}
   ### 📅 Aftaler
-  {% if evs | length == 0 %}
-  Ingen aftaler i den fælles kalender.
-  {% else %}
   {% for e in evs %}
   - **{{ 'Hele dagen' if e.allday else e.k }}** {{ e.title }}
   {% endfor %}
-  {% endif %}
-
-  ### 🎒 Husk fra Aula
-  {% set ns2 = namespace(any=false) %}
-  {% for n, ent in [('William', 'input_text.aula_summary_william'), ('Valde', 'input_text.aula_summary_valde'), ('Lilli', 'input_text.aula_summary_lilli')] %}
-  {% set txt = states(ent) %}
-  {% if txt not in ['', 'unknown', 'unavailable'] %}
-  {% set ns2.any = true %}
-  **{{ n }}:** {{ txt }}
-
-  {% endif %}
-  {% endfor %}
-  {% if not ns2.any %}
-  Ingen beskeder fra Aula.
   {% endif %}

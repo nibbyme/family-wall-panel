@@ -68,3 +68,77 @@ template:
               {% set ns.l = ns.l + [{'s': e.start, 'e': e.end, 'title': e.summary}] %}
             {% endfor %}
             {{ ns.l }}
+
+  # 3) Ultra-short "husk" actions, summarised from the Aula texts by the AI Task (see script below)
+  - trigger:
+      - trigger: event
+        event_type: family_day_husk_ready
+    sensor:
+      - name: Family day husk
+        unique_id: family_day_husk
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+        attributes:
+          husk: "{{ trigger.event.data['husk'] }}"
+
+script:
+  family_day_husk_generate:
+    alias: Family day husk generate
+    mode: restart
+    sequence:
+      - action: ai_task.generate_data
+        data:
+          task_name: Family day husk
+          # Uses the first AI Task entity in HA. Replace with a fixed ID if you have several.
+          entity_id: "{{ states.ai_task | map(attribute='entity_id') | list | first }}"
+          instructions: |
+            Du laver en ULTRAKORT huskeliste til en dansk familie med tre børn: William, Valde og Lilli.
+            I dag er {{ now().strftime('%A %d/%m/%Y') }} (Europe/Copenhagen).
+            Nedenfor står tekster fra Aula. De kan være forældede og blander nyheder med påmindelser.
+
+            Regler:
+            - Tag KUN ting forældrene skal gøre eller huske i dag eller i morgen
+              (medbring, tøj, madpakke, afhentning, aflysning, tilmelding med frist, fri, lukket, tur).
+            - Ignorer nyheder, information, faste regler og alt med en dato der allerede er passeret.
+            - Ting uden dato må medtages hvis det tydeligt er en handling (fx "Husk: ...").
+            - Hvert punkt: højst 6 ord, bydeform, ingen punktum. Eksempel: "Regntøj og gummistøvler med".
+            - "when" er "i dag", "i morgen" eller "senere" (hvis datoen ligger efter i morgen).
+            - Højst 5 punkter i alt. Er der intet at huske, returner [].
+
+            Returner KUN gyldig JSON uden forklaring og uden markdown:
+            [{"kid":"Valde","text":"Regntøj og gummistøvler med","when":"i dag"}]
+
+            WILLIAM: {{ states('input_text.aula_summary_william') }}
+            VALDE: {{ states('input_text.aula_summary_valde') }}
+            LILLI: {{ states('input_text.aula_summary_lilli') }}
+        response_variable: result
+      - variables:
+          raw: "{{ result.data | string }}"
+          clean: "{{ ('[' ~ (raw.split('[', 1)[1]).rsplit(']', 1)[0] ~ ']') if '[' in raw and ']' in raw else '[]' }}"
+          parsed: "{{ clean | from_json(default=[]) }}"
+      - event: family_day_husk_ready
+        event_data:
+          husk: "{{ parsed }}"
+
+automation:
+  - id: family_day_husk_refresh
+    alias: Family day husk refresh
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_text.aula_summary_william
+          - input_text.aula_summary_valde
+          - input_text.aula_summary_lilli
+        for: "00:02:00"
+      - trigger: time
+        at: "06:30:00"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - if:
+          - condition: template
+            value_template: "{{ trigger.platform == 'homeassistant' }}"
+        then:
+          - delay: "00:01:30"
+      - action: script.family_day_husk_generate
