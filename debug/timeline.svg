@@ -1,0 +1,83 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" font-family="sans-serif">
+<text x="40" y="28" font-size="24" fill="#eee"><tspan fill="#f08a5d">3–8°</tspan><tspan dx="22" fill="#7fb2e8">0.7 mm</tspan><tspan dx="22" fill="#b8c4d0">7 m/s</tspan></text>
+<rect x="87.6" y="100" width="31.75" height="200" rx="4" fill="#378ADD" fill-opacity="0.2"/>
+<rect x="294" y="100" width="79.4" height="200" rx="4" fill="#378ADD" fill-opacity="0.2"/>
+<text x="103.5" y="348" font-size="15" text-anchor="middle" fill="#7fb2e8">Aflev.</text>
+<text x="333.7" y="348" font-size="15" text-anchor="middle" fill="#7fb2e8">Afhentning</text>
+
+
+<line x1="40" x2="548" y1="225.0" y2="225.0" stroke="#666" stroke-width="0.8" stroke-dasharray="4 4"/>
+<text x="34" y="230.0" font-size="15" text-anchor="end" fill="#aaa">3°</text>
+
+
+<line x1="40" x2="548" y1="187.5" y2="187.5" stroke="#666" stroke-width="0.8" stroke-dasharray="4 4"/>
+<text x="34" y="192.5" font-size="15" text-anchor="end" fill="#aaa">6°</text>
+
+
+<line x1="40" x2="548" y1="150.0" y2="150.0" stroke="#666" stroke-width="0.8" stroke-dasharray="4 4"/>
+<text x="34" y="155.0" font-size="15" text-anchor="end" fill="#aaa">8°</text>
+
+
+<text x="40.0" y="324" font-size="16" text-anchor="middle" fill="#bbb">06</text>
+
+<text x="103.5" y="324" font-size="16" text-anchor="middle" fill="#bbb">08</text>
+
+<text x="167.0" y="324" font-size="16" text-anchor="middle" fill="#bbb">10</text>
+
+<text x="230.5" y="324" font-size="16" text-anchor="middle" fill="#bbb">12</text>
+
+<text x="294.0" y="324" font-size="16" text-anchor="middle" fill="#bbb">14</text>
+
+<text x="357.5" y="324" font-size="16" text-anchor="middle" fill="#bbb">16</text>
+
+<text x="421.0" y="324" font-size="16" text-anchor="middle" fill="#bbb">18</text>
+
+<text x="484.5" y="324" font-size="16" text-anchor="middle" fill="#bbb">20</text>
+
+<text x="548.0" y="324" font-size="16" text-anchor="middle" fill="#bbb">22</text>
+
+
+
+<rect x="251.25" y="296.448" width="22" height="3.5519999999999996" rx="3" fill="#378ADD"/>
+<text x="262.25" y="291.448" font-size="14" text-anchor="middle" fill="#9ec5ee">0.4</text>
+
+
+<rect x="283.0" y="297" width="22" height="3" rx="3" fill="#378ADD"/>
+<text x="294.0" y="292" font-size="14" text-anchor="middle" fill="#9ec5ee">0.2</text>
+
+
+<rect x="314.75" y="297" width="22" height="3" rx="3" fill="#378ADD"/>
+<text x="325.75" y="292" font-size="14" text-anchor="middle" fill="#9ec5ee">0.1</text>
+
+<polyline points="71.75,225.0 103.5,223.5 135.25,220.5 167.0,214.5 198.75,205.5 230.5,195.0 262.25,192.0 294.0,193.5 325.75,193.5 357.5,189.0 389.25,177.0 421.0,165.0 452.75,157.5 484.5,162.0 516.25,172.5 548.0,184.5 " fill="none" stroke="#D85A30" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+
+
+<circle cx="103.5" cy="223.5" r="5.5" fill="#D85A30"/>
+<text x="103.5" y="211.5" font-size="22" text-anchor="middle" fill="#fff">3°</text>
+
+
+<circle cx="230.5" cy="195.0" r="5.5" fill="#D85A30"/>
+<text x="230.5" y="183.0" font-size="22" text-anchor="middle" fill="#fff">5°</text>
+
+
+<circle cx="357.5" cy="189.0" r="5.5" fill="#D85A30"/>
+<text x="357.5" y="177.0" font-size="22" text-anchor="middle" fill="#fff">5°</text>
+
+
+<circle cx="484.5" cy="162.0" r="5.5" fill="#D85A30"/>
+<text x="484.5" y="150.0" font-size="22" text-anchor="middle" fill="#fff">7°</text>
+
+
+
+<line x1="89.21249999999999" x2="89.21249999999999" y1="100" y2="300" stroke="#f0b429" stroke-width="2"/>
+<text x="89.21249999999999" y="94" font-size="15" text-anchor="middle" fill="#f0b429">Nu</text>
+
+
+
+
+<line x1="198.75" x2="198.75" y1="61" y2="300" stroke="#ddd" stroke-width="1.2" stroke-dasharray="3 4"/>
+<circle cx="198.75" cy="56" r="5" fill="#fff"/>
+<text x="208.75" y="62" font-size="17" text-anchor="start" fill="#fff">11:00 K: Psykolog</text>
+
+</svg>

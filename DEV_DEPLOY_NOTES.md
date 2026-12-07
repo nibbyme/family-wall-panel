@@ -11,3 +11,13 @@
 
 ## 2026-12-07 Claude (design changes)
 - Day card redrawn with large text (viewBox 560x360). Aula moved to its own card. Added AI summariser for ultra-short Husk items (script.family_day_husk_generate). Not yet tested on the live HA.
+
+## 2026-12-07 06:3x UTC (OpenCode loop)
+
+- Pulled `claude/family-day-overview` (efdd9af -> b3e15f8). New: AGENTS DEV-autonomy loop, updated `family_day.yaml` (family_day_husk script + sensor), updated `family-day-card.yaml` (bigger SVG, uses sensor.family_day_husk), new `family-aula-card.yaml`, new `debug/README.md`.
+- Copied `packages/family_day.yaml` to `/homeassistant/packages/` (backup `family_day.yaml.bak_20261207_063032`). Config check: valid. Reloaded template+script+automation. No HA restart.
+- Verified sensors: `sensor.family_day_hourly` (48 items, first 2026-12-07T06:00:00+00:00 3°C) OK; `sensor.family_day_calendar` (1 event: 2026-12-07T11:00:00+01:00 "K: Psykolog") OK.
+- Ran `script.family_day_husk_generate` (ai_task.openai_ai_task picked). Completed OK; `sensor.family_day_husk` returned `husk=[]` (no actionable items extracted). Saved `debug/husk.json` = [].
+- DEV `dev-dashboard` view `tomorrow` (index 8) rebuilt with 2 cards (content unchanged, wrapped in grid sections): 1) `family-day-card.yaml` (full width), 2) `family-aula-card.yaml` below.
+- Render proof: POSTed both templates to `http://supervisor/core/api/template` (HTTP 200). Saved `debug/card_render.md`, `debug/aula_render.md`. Decoded SVG to `debug/timeline.svg` (3813 bytes, valid XML, contains "11:00 K: Psykolog", "Aflev.", "Afhentning").
+- Look at tablet `/dev-dashboard/tomorrow`: new larger timeline (560x360) with day header + Husk section (empty now) + Aula card below. No visual screenshot possible from runtime.
