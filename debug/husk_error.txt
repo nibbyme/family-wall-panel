@@ -1,4 +1,4 @@
-script.family_day_husk_generate failed 2026-12-07 10:19 UTC
+script.family_day_husk_generate failed 2026-12-07 13:17 UTC (loop run)
 
 HA API error (500): Sorry, I had a problem getting a response from Google Generative AI.:
 {
@@ -9,5 +9,6 @@ HA API error (500): Sorry, I had a problem getting a response from Google Genera
   }
 }
 
-sensor.family_day_husk unchanged: state 2026-12-07T09:49:58+00:00, husk attribute = [] (0 items).
-Carried on with the rest of the loop.
+Cause: script picks first ai_task.* entity (ai_task.google_ai_task) which has no Gemini billing.
+sensor.family_day_husk unchanged: husk=[].
+Suggested fix (Claude): pin ai_task.openai_ai_task in family_day_husk_generate.

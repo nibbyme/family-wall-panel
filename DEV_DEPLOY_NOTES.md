@@ -99,3 +99,13 @@
 - Old AI briefing card (`sensor.family_overview`): found only in `dev-dashboard` view 6 `overview2` (markdown + conditional alert + "Opdater overblik" button). Removed all 3 cards there; other dashboards (`lovelace`, `familie-dashboard`, `indkob-dashboard`) have no references and were not touched. Details + backups in `debug/old_cards.md`. View `overview2` is now empty (title/path kept).
 - `tomorrow` (index 8, sections, 3 sections) left exactly as the user arranged it.
 - Tablet: open Dev -> "I dag" (`/dev-dashboard/today`): compressed timeline, next item big with countdown, weather rails, version tag `today-v3` bottom right. `overview2` should no longer show the old date/AI text card.
+
+## 2026-12-07 13:15–13:38 UTC (OpenCode loop, AGENTS v0db40e5)
+
+- Pulled `claude/family-day-overview` (0db40e5, already up to date). Credential helper configured outside repo per user request (not committed).
+- `packages/family_day.yaml` recopied to `/homeassistant/packages/` (identical sha256 60ba1053…), backup `family_day.yaml.bak_20261207_131508`. Config valid; template/script/automation reloaded; 60s wait. No restart.
+- Sensors OK: hourly 48, daily 6, calendar 8, trash 1, model days 5 (state 2026-12-07 14:31). Saved `debug/model.json`.
+- `script.family_day_husk_generate` FAILED (same as before): picks first `ai_task.*` = `ai_task.google_ai_task` → Gemini 403 "free tier not available / billing required". `sensor.family_day_husk` stayed `[]`. Saved `debug/husk_error.txt` + `debug/husk.json`. Suggested fix: pin `ai_task.openai_ai_task`.
+- Step 6 (deploy 4 cards): all FAILED with `FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN` (script cannot auth in this runtime; shell has no HA creds). No hand workaround per AGENTS. Full output in `debug/deploy_error.txt`. Cards NOT deployed this run: today/row/flow/wall.
+- Step 7: searched lovelace/familie-dashboard/dev-dashboard/indkob-dashboard — no `family_overview` references found (overview2 in dev was already emptied last run). `debug/old_cards.md` updated. `tomorrow` untouched.
+- Tablet: no new deploy this run (script auth blocker). Previous `today` view (v3, index 9) remains as last verified.
