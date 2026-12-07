@@ -41,7 +41,8 @@ The user wants fast iteration with very little interaction. Being too careful is
 3. Changing or deleting anything not created from this repo: other automations, scripts, integrations, devices.
 4. Anything physical or security related (locks, alarms, cameras, garage, heating).
 5. Committing a token, password or `secrets.yaml` to the repo. Never. (Exception: if the user gives you a GitHub token in chat,
-   store it with `git config credential.helper store` outside the repo without asking, and never commit or echo it back.)
+   store it with `git config credential.helper store` outside the repo without asking, and never commit or echo it back.
+   Same for a Home Assistant long-lived access token: save it to `~/.ha_token` with chmod 600. The deploy script reads it.)
 
 Everything else: just do it.
 
@@ -70,7 +71,8 @@ Everything else: just do it.
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
    `OK: /dev-dashboard/<view> shows <version> (verified)`. If it prints `FAILED: ...`, do not work around it by hand:
-   put the full output in `debug/deploy_error.txt`, commit, and report it.
+   put the full output in `debug/deploy_error.txt`, commit, and report it. If it says there is no token, say so in your
+   report: the user will give you a Home Assistant token to save in `~/.ha_token`. Do NOT deploy by hand with `hab`.
    Leave the `tomorrow` view as the user arranged it. Do not rebuild it.
 7. **Find the old AI briefing card.** The user saw an old text card titled with the date, AI chips like
    "15:00 · 5° · regn Let jakke...", a "Husk:" line and "Opdateret dd/mm kl. hh:mm" (it reads `sensor.family_overview`).

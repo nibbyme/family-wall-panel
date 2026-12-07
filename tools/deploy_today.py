@@ -11,9 +11,10 @@ Standard library only (no pip installs needed). Run from anywhere:
         (copies view 'tomorrow' to 'wall' and puts the card as the only card of its FIRST section;
          the other sections stay exactly as in 'tomorrow'. 'tomorrow' itself is not changed.)
 
-Connection:
-  * Inside a Home Assistant add-on (OpenCode, Terminal) SUPERVISOR_TOKEN is set: uses http://supervisor/core.
-  * Otherwise set HA_URL (e.g. http://homeassistant.local:8123) and HA_TOKEN (long-lived access token).
+Connection (first that works):
+  * SUPERVISOR_TOKEN set (add-on with API access): http://supervisor/core.
+  * Token from HA_TOKEN or the file ~/.ha_token (a long-lived access token); URL from HA_URL, else it tries
+    http://homeassistant:8123, http://homeassistant.local:8123, http://localhost:8123, http://192.168.1.195:8123.
 
 What it does:
   1. Reads the card file and its VERSION tag.
@@ -59,14 +60,43 @@ def read_card(path):
 
 
 # ---------------------------------------------------------------- connection
+def _probe(url, tok):
+    try:
+        req = urllib.request.Request(url.rstrip('/') + '/api/', headers={'Authorization': 'Bearer ' + tok})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            fail('Home Assistant at %s rejected the token (HTTP %s). Make a new long-lived access token.' % (url, e.code), 2)
+        return False
+    except Exception:
+        return False
+
+
 def conn():
+    """Find credentials: SUPERVISOR_TOKEN (add-on), else HA_TOKEN env or a token file; URL from HA_URL or probing."""
     tok = os.environ.get('SUPERVISOR_TOKEN')
     if tok:
         return 'http://supervisor/core', tok
-    url, tok = os.environ.get('HA_URL'), os.environ.get('HA_TOKEN')
-    if not url or not tok:
-        fail('set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN', 2)
-    return url.rstrip('/'), tok
+    tok = os.environ.get('HA_TOKEN')
+    if not tok:
+        for p in ('~/.ha_token', '~/.config/family-wall/ha_token'):
+            p = os.path.expanduser(p)
+            if os.path.isfile(p):
+                tok = open(p).read().strip()
+                break
+    if not tok:
+        fail('no Home Assistant token. Create a long-lived access token (HA profile > Security) and save it in ~/.ha_token '
+             '(chmod 600), or set HA_TOKEN', 2)
+    urls = [os.environ['HA_URL']] if os.environ.get('HA_URL') else []
+    urls += [u for u in os.environ.get('FAMILY_WALL_URLS', '').split(',') if u]
+    urls += ['http://homeassistant:8123', 'http://homeassistant.local:8123', 'http://localhost:8123',
+             'http://192.168.1.195:8123']
+    for u in urls:
+        if _probe(u, tok):
+            print('connected to ' + u)
+            return u.rstrip('/'), tok
+    fail('token found, but no Home Assistant answered on: ' + ', '.join(urls) + ' (set HA_URL)', 2)
 
 
 def rest(base, tok, path, payload):

@@ -303,8 +303,8 @@ script:
       - action: ai_task.generate_data
         data:
           task_name: Family day husk
-          # Uses the first AI Task entity in HA. Replace with a fixed ID if you have several.
-          entity_id: "{{ states.ai_task | map(attribute='entity_id') | list | first }}"
+          # Pinned to OpenAI: ai_task.google_ai_task fails (Gemini free tier, no billing).
+          entity_id: ai_task.openai_ai_task
           instructions: |
             Du laver en ULTRAKORT huskeliste til en dansk familie med tre børn: William, Valde og Lilli.
             I dag er {{ now().strftime('%A %Y-%m-%d') }} (Europe/Copenhagen).

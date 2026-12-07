@@ -109,3 +109,8 @@
 - Step 6 (deploy 4 cards): all FAILED with `FAILED: set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN` (script cannot auth in this runtime; shell has no HA creds). No hand workaround per AGENTS. Full output in `debug/deploy_error.txt`. Cards NOT deployed this run: today/row/flow/wall.
 - Step 7: searched lovelace/familie-dashboard/dev-dashboard/indkob-dashboard — no `family_overview` references found (overview2 in dev was already emptied last run). `debug/old_cards.md` updated. `tomorrow` untouched.
 - Tablet: no new deploy this run (script auth blocker). Previous `today` view (v3, index 9) remains as last verified.
+
+## 2026-12-07 Claude (fixes after the 13:15Z loop)
+- Husk: `script.family_day_husk_generate` now uses `ai_task.openai_ai_task` (Google AI Task fails: Gemini free tier, no billing).
+- `tools/deploy_today.py`: reads a long-lived HA token from `HA_TOKEN` or `~/.ha_token`, and finds the HA address itself
+  (HA_URL, else homeassistant:8123, homeassistant.local:8123, localhost:8123, 192.168.1.195:8123). Clear message if the token is rejected.
