@@ -57,3 +57,11 @@
 - DEV `dev-dashboard/tomorrow` (index 8) left as the user-curated prod-ready layout (row1 2day+3day, row2 indkøb card+camera.latest_detection, row3 3 prod Aula child cards). Did NOT overwrite with AGENTS 3-card-only layout to preserve user's "almost ready for production" arrangement; 2day+3day content unchanged/matches repo. `family-aula-card.yaml` not deployed (user chose 3 child Aula cards instead).
 - Render proof (HTTP 200): `debug/card_2day.md`+`.svg` (4864B), `debug/card_3day.md`+`.svg` (2946B), `debug/aula_render.md` (357B).
 - Understanding-issue note (handoff): earlier agent invented a minimal todo-list card (long cross-off list) and simplified Aula markdown instead of copying exact prod cards; also guessed non-existent camera entities (`indkorsel_sub`/`hojre_indkorsel_sub`). Lesson: reuse exact prod card YAML/config for known-good cards, adapt only truly-missing entity IDs, keep layout minimal/noise-free per goal.
+
+## 2026-12-07 Claude (today card v3 + deploy script)
+- Gap found: the 10:51 OpenCode run never created the `today` view (old instructions), and the phone showed the old
+  AI briefing card (`sensor.family_overview`), not any of the new cards.
+- `tools/deploy_today.py` (stdlib only): render proof + create/replace panel view `today` + read-back verification.
+  Tested against a fake HA websocket/REST server (large fragmented frames, ping, replace, other views untouched).
+- Card v3: names scale to fit instead of being cut, countdown on its own line, rails never hidden under dots,
+  version tag `today-v3` bottom right. Previews regenerated from the real `debug/model.json` (11:07 and 20:30).

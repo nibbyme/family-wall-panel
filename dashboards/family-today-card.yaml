@@ -9,6 +9,7 @@ content: |
   {% set DROPOFF = 7.5 %}
   {% set PICKUP = 14.0 %}
   {% set SWITCH_HOUR = 20 %}
+  {% set VERSION = 'today-v3' %}
   {#- ===== data ===== -#}
   {% set all = state_attr('sensor.family_day_model', 'days') or [] %}
   {% set nowh = now().hour + now().minute / 60 %}
@@ -59,17 +60,17 @@ content: |
   {#- layout -#}
   {% set n = items | length %}
   {% set TOP = 176 %}
-  {% set BOT = 640 %}
-  {% set RH = [[(BOT - TOP) / ([n, 1] | max + 0.9), 92] | min, 50] | max %}
-  {% set FS = (RH * 0.5) | round(0) %}
-  {% set HB = RH * 1.9 %}
-  {% set ys = namespace(l=[], y=TOP) %}
+  {% set BOT = 680 %}
+  {% set RH = [[(BOT - TOP) / ([n, 1] | max + 1.6), 108] | min, 50] | max %}
+  {% set FS = (RH * 0.55) | round(0) %}
+  {% set HB = RH * 1.75 %}
+  {% set ys = namespace(l=[], y=TOP + RH * 0.3) %}
   {% for x in items %}
   {% set h = HB if loop.index0 == nx.i else RH %}
   {% set ys.l = ys.l + [ys.y + h / 2] %}
   {% set ys.y = ys.y + h %}
   {% endfor %}
-  {% set LEND = ys.y %}
+  {% set LEND = ys.y + RH * 0.7 %}
   {#- map an hour to a y on the compressed line (anchors: 06 -> top, items, 22 -> bottom) -#}
   {% set an = namespace(l=[{'h': 6, 'y': TOP}]) %}
   {% for x in items %}{% set an.l = an.l + [{'h': x.hf, 'y': ys.l[loop.index0]}] %}{% endfor %}
@@ -96,7 +97,7 @@ content: |
   {% if loop.first %}{% set ns2.y0 = pick.y %}{% else %}{% set ns2.y1 = pick.y %}{% endif %}
   {% endfor %}
   {% set col = {'rain': '#378ADD', 'frost': '#bfe3ff', 'wind': '#9aa7b5'}[w.kind] %}
-  <rect x="{{ RX - 9 + loop.index0 * 20 }}" y="{{ ns2.y0 }}" width="18" height="{{ [ns2.y1 - ns2.y0, 14] | max }}" rx="9" fill="{{ col }}"/>
+  <rect x="{{ RX - 9 + loop.index0 * 20 }}" y="{{ ns2.y0 }}" width="18" height="{{ [ns2.y1 - ns2.y0, RH * 0.55] | max }}" rx="9" fill="{{ col }}"/>
   {% endfor %}
   {#- items -#}
   {% if n == 0 %}
@@ -111,15 +112,17 @@ content: |
   <rect x="24" y="{{ y - HB / 2 + 6 }}" width="{{ 1200 - 24 - 330 }}" height="{{ HB - 12 }}" rx="18" fill="#262626"/>
   <text x="{{ RX - 36 }}" y="{{ y + FS * 0.36 }}" font-size="{{ (FS * 1.05) | round(0) }}" text-anchor="end" fill="#f0b429">{{ x.k }}</text>
   <circle cx="{{ RX }}" cy="{{ y }}" r="{{ (FS * 0.48) | round(1) }}" fill="{{ x.col }}" stroke="#141414" stroke-width="4"/>
-  <text x="{{ RX + 40 }}" y="{{ y + f2 * 0.36 }}" font-size="{{ f2 }}" fill="#fff">{{ x.name | truncate((560 / (f2 * 0.58)) | int, true, '…', 0) | e }}</text>
+  {% set fh = [[f2, 614 / ([x.name | length, 1] | max * 0.6)] | min, FS * 0.9] | max | round(0) %}
+  <text x="{{ RX + 40 }}" y="{{ y - HB * 0.04 }}" font-size="{{ fh }}" fill="#fff">{{ x.name | truncate((614 / (fh * 0.52)) | int, true, '…', 0) | e }}</text>
   {% set mins = ((x.hf - cmp) * 60) | round(0) | int %}
-  {% set cd = 'nu' if (mins <= 0 or tomorrow == false and x.hf <= nowh) else ('om ' ~ ((mins // 60) ~ ' t ' if mins >= 60 else '') ~ (mins % 60) ~ ' m') %}
-  {% if not tomorrow %}<text x="{{ 1200 - 330 - 20 }}" y="{{ y + FS * 0.36 }}" font-size="{{ (FS * 0.8) | round(0) }}" text-anchor="end" fill="#9aa">{{ cd }}</text>{% endif %}
+  {% set cd = ('nu' if mins <= 0 else ('om ' ~ ((mins // 60) ~ ' t ' if mins >= 60 else '') ~ (mins % 60) ~ ' min')) if not tomorrow else 'første i morgen' %}
+  <text x="{{ RX + 42 }}" y="{{ y + HB * 0.3 }}" font-size="{{ [FS * 0.62, 24] | max | round(0) }}" fill="#9aa">{{ cd }}</text>
   {% else %}
   <g opacity="{{ 0.33 if past else 1 }}">
   <text x="{{ RX - 36 }}" y="{{ y + FS * 0.36 }}" font-size="{{ (FS * 0.92) | round(0) }}" text-anchor="end" fill="#aaa">{{ x.k }}</text>
   <circle cx="{{ RX }}" cy="{{ y }}" r="{{ (FS * 0.36) | round(1) }}" fill="{{ x.col }}" stroke="#141414" stroke-width="3"/>
-  <text x="{{ RX + 40 }}" y="{{ y + FS * 0.36 }}" font-size="{{ FS }}" fill="#fff">{{ x.name | truncate((600 / (FS * 0.58)) | int, true, '…', 0) | e }}</text>
+  {% set fn = [[FS, 614 / ([x.name | length, 1] | max * 0.6)] | min, FS * 0.72] | max | round(0) %}
+  <text x="{{ RX + 40 }}" y="{{ y + fn * 0.36 }}" font-size="{{ fn }}" fill="#fff">{{ x.name | truncate((614 / (fn * 0.52)) | int, true, '…', 0) | e }}</text>
   </g>
   {% endif %}
   {% endfor %}
@@ -155,6 +158,7 @@ content: |
   {% endfor %}
   {% set cy.y = cy.y + ch + 12 %}
   {% endfor %}
+  <text x="1190" y="714" font-size="14" text-anchor="end" fill="#555">{{ VERSION }}</text>
   </svg>
   {% endset %}
   <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">

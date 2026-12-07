@@ -1,5 +1,13 @@
 # OpenCode: DEV autonomy mode (read this first)
 
+**Always `git pull` the branch BEFORE you read the rest of this file.** Last time an old copy was followed.
+
+## Hard rule: you deploy, you do not design
+Cards in `dashboards/` are finished designs made and tested by Claude. Deploy them byte for byte with the script.
+Never write your own version of a card, never "simplify" one, never turn one into a text list, never add AI text cards.
+The expected look of the today card is in `previews/today_card_*.png`. If the tablet looks different, that is a bug to
+report, not something to redesign. Each card shows a small version tag bottom right (e.g. `today-v3`).
+
 You work on the DEV dashboard of this Home Assistant. DEV is a sandbox: breaking it costs nothing and is
 fixed in minutes. So **act, don't ask.** Do not ask for approval, do not show a plan and wait, do not
 ask which option to pick. Pick the most reasonable option, do it, write down what you did, and report.
@@ -52,15 +60,17 @@ Everything else: just do it.
    (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
    If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
    Save the husk list to `debug/husk.json`. Wait ~30 seconds after the husk event, then re-read the model sensor.
-6. Deploy in DEV (`dev-dashboard`):
-   - **NEW view `today`** (title "I dag", path `today`, `type: panel`): exactly ONE card, the Manual markdown card from
-     `dashboards/family-today-card.yaml` (content unchanged). Panel type makes it full width, which is the point:
-     the card's text is sized for full width. Create the view if it does not exist, otherwise replace its card.
-   - Leave the `tomorrow` view as the user arranged it (2day, 3day, Indkøb, camera, Aula). Do not rebuild it.
-7. **Render proof (you cannot take screenshots, so do this instead):**
-   - POST the today card's `content:` text to the HA template API (`/api/template`). Save the response to
-     `debug/card_today.md` and decode the `data:image/svg+xml;base64,...` part into `debug/card_today.svg`.
-   - If the template API returns an error, save the error text to `debug/card_render_error.txt`.
+6. **Deploy the today card with the script, nothing else:**
+   `python3 tools/deploy_today.py`
+   It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
+   panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. It must end with
+   `OK: /dev-dashboard/today shows today-vN (verified)`. If it prints `FAILED: ...`, do not work around it by hand:
+   put the full output in `debug/deploy_error.txt`, commit, and report it.
+   Leave the `tomorrow` view as the user arranged it. Do not rebuild it.
+7. **Find the old AI briefing card.** The user saw an old text card titled with the date, AI chips like
+   "15:00 · 5° · regn Let jakke...", a "Husk:" line and "Opdateret dd/mm kl. hh:mm" (it reads `sensor.family_overview`).
+   Search ALL dashboards (`.storage/lovelace*`) for `family_overview` and list dashboard + view path in
+   `debug/old_cards.md`. Remove it only if it is in `dev-dashboard`. Do NOT touch it on other dashboards: report it.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
 10. Report back in at most 8 lines: what you did, what worked, anything that failed with the exact error.
@@ -78,7 +88,7 @@ If you change a repo file to make it work, commit the change so the repo stays t
 
 - Aula summaries are `input_text` (255 character limit), so the full Aula card can show cut-off text. The cause is the
   automation that writes them, not these files. The short Husk chips on the day cards are made from the same text by the AI Task.
-- The timeline is an embedded SVG in a Markdown card. If `debug/timeline.svg` looks right but the tablet shows
+- The cards are embedded SVG in a Markdown card. If `debug/card_today.svg` looks right but the tablet shows
   a broken image, report it. Do not replace the approach on your own.
 - The skybrud warning shows as text only, not as a band on the timeline.
 

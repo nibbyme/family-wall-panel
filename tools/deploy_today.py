@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""
+Deploy dashboards/family-today-card.yaml to a Home Assistant dashboard and verify it.
+
+Standard library only (no pip installs needed). Run from anywhere:
+    python3 tools/deploy_today.py                 # deploy to dev-dashboard, view "today"
+    python3 tools/deploy_today.py --dry-run       # only render the card and save debug files
+    python3 tools/deploy_today.py --dashboard X   # another dashboard (url_path)
+
+Connection:
+  * Inside a Home Assistant add-on (OpenCode, Terminal) SUPERVISOR_TOKEN is set: uses http://supervisor/core.
+  * Otherwise set HA_URL (e.g. http://homeassistant.local:8123) and HA_TOKEN (long-lived access token).
+
+What it does:
+  1. Reads the card file and its VERSION tag.
+  2. Renders the card's template through /api/template and writes debug/card_today.md and debug/card_today.svg.
+  3. Loads the dashboard config over the websocket API, backs it up outside the repo,
+     creates or replaces the view with path "today" (type panel, exactly one card: this one),
+     saves it, reads it back and checks the saved card is byte-identical to the repo file.
+Prints OK on success. Exit code 0 = deployed and verified, anything else = failed (message says why).
+"""
+import argparse, base64, json, os, re, socket, ssl, struct, sys, time, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+CARD = os.path.join(REPO, 'dashboards', 'family-today-card.yaml')
+DEBUG = os.path.join(REPO, 'debug')
+VIEW = {'title': 'I dag', 'path': 'today', 'type': 'panel', 'icon': 'mdi:calendar-today'}
+
+
+def fail(msg, code=1):
+    print('FAILED: ' + msg)
+    sys.exit(code)
+
+
+# ---------------------------------------------------------------- card file
+def read_card(path):
+    """Return the markdown content of the card (the YAML literal block after 'content: |')."""
+    lines = open(path, encoding='utf-8').read().split('\n')
+    try:
+        start = next(i for i, l in enumerate(lines) if l.rstrip() == 'content: |')
+    except StopIteration:
+        fail('no "content: |" line in ' + path)
+    out = []
+    for l in lines[start + 1:]:
+        if l.strip() == '':
+            out.append('')
+        elif l.startswith('  '):
+            out.append(l[2:])
+        else:
+            break
+    while out and out[-1] == '':
+        out.pop()
+    return '\n'.join(out) + '\n'
+
+
+# ---------------------------------------------------------------- connection
+def conn():
+    tok = os.environ.get('SUPERVISOR_TOKEN')
+    if tok:
+        return 'http://supervisor/core', tok
+    url, tok = os.environ.get('HA_URL'), os.environ.get('HA_TOKEN')
+    if not url or not tok:
+        fail('set SUPERVISOR_TOKEN (add-on) or HA_URL + HA_TOKEN', 2)
+    return url.rstrip('/'), tok
+
+
+def rest(base, tok, path, payload):
+    req = urllib.request.Request(base + path, data=json.dumps(payload).encode(),
+                                 headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read().decode('utf-8')
+    except urllib.error.HTTPError as e:
+        fail('%s returned HTTP %s: %s' % (path, e.code, e.read().decode('utf-8', 'replace')[:500]), 3)
+
+
+class WS:
+    """Minimal websocket client (RFC 6455), enough for the Home Assistant API."""
+
+    def __init__(self, url):
+        u = urllib.parse.urlparse(url)
+        port = u.port or (443 if u.scheme == 'wss' else 80)
+        s = socket.create_connection((u.hostname, port), timeout=60)
+        if u.scheme == 'wss':
+            s = ssl.create_default_context().wrap_socket(s, server_hostname=u.hostname)
+        self.s, self.buf = s, b''
+        key = base64.b64encode(os.urandom(16)).decode()
+        host = u.hostname + ('' if u.port is None else ':%d' % u.port)
+        self.s.sendall(('GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+                        'Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n'
+                        % (u.path or '/', host, key)).encode())
+        while b'\r\n\r\n' not in self.buf:
+            chunk = self.s.recv(4096)
+            if not chunk:
+                fail('websocket handshake: connection closed', 4)
+            self.buf += chunk
+        head, self.buf = self.buf.split(b'\r\n\r\n', 1)
+        if b' 101' not in head.split(b'\r\n')[0]:
+            fail('websocket handshake refused: ' + head.split(b'\r\n')[0].decode('latin1'), 4)
+
+    def _read(self, n):
+        while len(self.buf) < n:
+            chunk = self.s.recv(65536)
+            if not chunk:
+                fail('websocket closed by server', 4)
+            self.buf += chunk
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def _frame(self, opcode, data):
+        mask = os.urandom(4)
+        n = len(data)
+        head = bytes([0x80 | opcode])
+        if n < 126:
+            head += bytes([0x80 | n])
+        elif n < 65536:
+            head += bytes([0x80 | 126]) + struct.pack('>H', n)
+        else:
+            head += bytes([0x80 | 127]) + struct.pack('>Q', n)
+        self.s.sendall(head + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+
+    def send(self, obj):
+        self._frame(0x1, json.dumps(obj).encode('utf-8'))
+
+    def recv(self):
+        parts = []
+        while True:
+            b1, b2 = self._read(2)
+            fin, op = b1 & 0x80, b1 & 0x0F
+            n = b2 & 0x7F
+            if n == 126:
+                n = struct.unpack('>H', self._read(2))[0]
+            elif n == 127:
+                n = struct.unpack('>Q', self._read(8))[0]
+            mask = self._read(4) if b2 & 0x80 else None
+            data = self._read(n)
+            if mask:
+                data = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            if op == 0x9:
+                self._frame(0xA, data)
+                continue
+            if op == 0x8:
+                fail('websocket closed by server', 4)
+            if op in (0x0, 0x1, 0x2):
+                parts.append(data)
+                if fin:
+                    return json.loads(b''.join(parts).decode('utf-8'))
+
+
+class HA:
+    def __init__(self, base, tok):
+        self.ws = WS(base.replace('https://', 'wss://').replace('http://', 'ws://') + '/api/websocket'
+                     if not base.endswith('/core') else 'ws://supervisor/core/websocket')
+        m = self.ws.recv()
+        if m.get('type') != 'auth_required':
+            fail('unexpected first websocket message: %s' % m, 4)
+        self.ws.send({'type': 'auth', 'access_token': tok})
+        m = self.ws.recv()
+        if m.get('type') != 'auth_ok':
+            fail('websocket auth failed: %s' % m, 4)
+        self.n = 0
+
+    def call(self, **msg):
+        self.n += 1
+        msg['id'] = self.n
+        self.ws.send(msg)
+        while True:
+            m = self.ws.recv()
+            if m.get('id') == self.n and m.get('type') == 'result':
+                if not m.get('success'):
+                    fail('%s failed: %s' % (msg['type'], m.get('error')), 5)
+                return m.get('result')
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dashboard', default='dev-dashboard')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args()
+
+    content = read_card(CARD)
+    m = re.search(r"VERSION = '([^']+)'", content)
+    version = m.group(1) if m else 'unknown'
+    print('card %s, %d chars' % (version, len(content)))
+
+    base, tok = conn()
+
+    # render proof
+    out = rest(base, tok, '/api/template', {'template': content})
+    os.makedirs(DEBUG, exist_ok=True)
+    open(os.path.join(DEBUG, 'card_today.md'), 'w', encoding='utf-8').write(out)
+    mm = re.search(r'base64,([A-Za-z0-9+/=]+)', out)
+    if not mm:
+        fail('rendered card has no SVG image. First 300 chars: ' + out[:300], 6)
+    svg = base64.b64decode(mm.group(1)).decode('utf-8')
+    open(os.path.join(DEBUG, 'card_today.svg'), 'w', encoding='utf-8').write(svg)
+    if version not in svg:
+        fail('rendered SVG does not contain the version tag %s' % version, 6)
+    print('rendered OK, svg %d bytes -> debug/card_today.svg' % len(svg))
+    if a.dry_run:
+        print('OK (dry run, nothing deployed)')
+        return
+
+    ha = HA(base, tok)
+    cfg = ha.call(type='lovelace/config', url_path=a.dashboard, force=False)
+    bdir = os.path.expanduser('~/.family_wall_backups')
+    os.makedirs(bdir, exist_ok=True)
+    bfile = os.path.join(bdir, '%s.%s.json' % (a.dashboard, time.strftime('%Y%m%d-%H%M%S')))
+    json.dump(cfg, open(bfile, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('backup -> ' + bfile)
+
+    view = dict(VIEW, cards=[{'type': 'markdown', 'content': content}])
+    views = cfg.setdefault('views', [])
+    idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)
+    if idx is None:
+        views.append(view)
+        print('view "today" created')
+    else:
+        views[idx] = view
+        print('view "today" replaced')
+    ha.call(type='lovelace/config/save', url_path=a.dashboard, config=cfg)
+
+    back = ha.call(type='lovelace/config', url_path=a.dashboard, force=True)
+    v = next((v for v in back.get('views', []) if v.get('path') == VIEW['path']), None)
+    if not v or v.get('type') != 'panel' or len(v.get('cards', [])) != 1 or v['cards'][0].get('content') != content:
+        fail('verification: saved view does not match the repo card', 7)
+    print('OK: /%s/today shows %s (verified)' % (a.dashboard, version))
+
+
+if __name__ == '__main__':
+    main()
