@@ -80,3 +80,11 @@
   next-highlighted; weather rails on the line plus one quiet line per period under the day header.
 - Deploy as panel view `flow` in dev-dashboard (it will sit at the top with empty space below: that is row 1).
   For production: put it as the first card, full width (sections view: `grid_options: {columns: full}`).
+
+## 2026-12-07 Claude (stack card = the user's intended layout)
+- User drew it: the wall has 3 columns (HA sections). Column 1 = day overview, top to bottom: today (focus, rails,
+  legend, temp now), then tomorrow, then later days, as many as fit. Columns 2-3 unchanged (Indkøb/camera, Aula).
+- New `dashboards/family-stack-card.yaml` (stack-v1), sized 420x760 for one section on the 1280x800 tablet.
+  Change `H` at the top if the column is taller/shorter (e.g. with kiosk mode hiding the header).
+- `tools/deploy_today.py --wall-from tomorrow` copies the `tomorrow` view to `wall` and puts the card in section 1.
+  Open `/dev-dashboard/wall` on the tablet.

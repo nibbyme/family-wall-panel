@@ -7,6 +7,9 @@ Standard library only (no pip installs needed). Run from anywhere:
     python3 tools/deploy_today.py --dry-run       # only render the card and save debug files
     python3 tools/deploy_today.py --dashboard X   # another dashboard (url_path)
     python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge
+    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow
+        (copies view 'tomorrow' to 'wall' and puts the card as the only card of its FIRST section;
+         the other sections stay exactly as in 'tomorrow'. 'tomorrow' itself is not changed.)
 
 Connection:
   * Inside a Home Assistant add-on (OpenCode, Terminal) SUPERVISOR_TOKEN is set: uses http://supervisor/core.
@@ -182,6 +185,7 @@ def main():
     ap.add_argument('--card', default=CARD)
     ap.add_argument('--view', default='today')
     ap.add_argument('--title', default='I dag')
+    ap.add_argument('--wall-from', default=None)
     a = ap.parse_args()
 
     card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
@@ -218,8 +222,18 @@ def main():
     json.dump(cfg, open(bfile, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('backup -> ' + bfile)
 
-    view = dict(VIEW, cards=[{'type': 'markdown', 'content': content}])
     views = cfg.setdefault('views', [])
+    card_obj = {'type': 'markdown', 'content': content}
+    if a.wall_from:
+        srcv = next((v for v in views if v.get('path') == a.wall_from), None)
+        if not srcv or not srcv.get('sections'):
+            fail('view "%s" not found or has no sections' % a.wall_from, 5)
+        view = json.loads(json.dumps(srcv))
+        view['path'], view['title'] = a.view, a.title
+        view.pop('icon', None)
+        view['sections'][0]['cards'] = [dict(card_obj, grid_options={'columns': 'full'})]
+    else:
+        view = dict(VIEW, cards=[card_obj])
     idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)
     if idx is None:
         views.append(view)
@@ -231,7 +245,11 @@ def main():
 
     back = ha.call(type='lovelace/config', url_path=a.dashboard, force=True)
     v = next((v for v in back.get('views', []) if v.get('path') == VIEW['path']), None)
-    if not v or v.get('type') != 'panel' or len(v.get('cards', [])) != 1 or v['cards'][0].get('content') != content:
+    if a.wall_from:
+        ok = bool(v) and v.get('sections') and v['sections'][0].get('cards', [{}])[0].get('content') == content
+    else:
+        ok = bool(v) and v.get('type') == 'panel' and len(v.get('cards', [])) == 1 and v['cards'][0].get('content') == content
+    if not ok:
         fail('verification: saved view does not match the repo card', 7)
     print('OK: /%s/%s shows %s (verified)' % (a.dashboard, a.view, version))
 

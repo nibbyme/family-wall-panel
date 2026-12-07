@@ -5,7 +5,7 @@
 ## Hard rule: you deploy, you do not design
 Cards in `dashboards/` are finished designs made and tested by Claude. Deploy them byte for byte with the script.
 Never write your own version of a card, never "simplify" one, never turn one into a text list, never add AI text cards.
-The expected look is in `previews/today_card_*.png`, `previews/row_card_*.png` and `previews/flow_card_*.png`. If the tablet looks different, that is a bug to
+The expected look is in `previews/today_card_*.png`, `previews/row_card_*.png`, `previews/flow_card_*.png` and `previews/stack_card_*.png`. If the tablet looks different, that is a bug to
 report, not something to redesign. Each card shows a small version tag bottom right (e.g. `today-v3`).
 
 You work on the DEV dashboard of this Home Assistant. DEV is a sandbox: breaking it costs nothing and is
@@ -60,10 +60,12 @@ Everything else: just do it.
    (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
    If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
    Save the husk list to `debug/husk.json`. Wait ~30 seconds after the husk event, then re-read the model sensor.
-6. **Deploy the cards with the script, nothing else** (run all three):
+6. **Deploy the cards with the script, nothing else** (run all four):
    `python3 tools/deploy_today.py`  (today card -> view `today`)
    `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    `python3 tools/deploy_today.py --card dashboards/family-flow-card.yaml --view flow --title Overblik`  (flow card -> view `flow`)
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow`
+   (stack card -> view `wall`: a copy of `tomorrow` where section 1 is replaced by the stack card; sections 2 and 3 stay as in `tomorrow`. THIS is the layout the user wants.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
    `OK: /dev-dashboard/<view> shows <version> (verified)`. If it prints `FAILED: ...`, do not work around it by hand:
