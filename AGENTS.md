@@ -77,9 +77,10 @@ Everything else: just do it.
    `debug/old_cards.md`. Remove it only if it is in `dev-dashboard`. Do NOT touch it on other dashboards: report it.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
-   Push uses a git credential file the user created: `/homeassistant/.git-credentials-familywall`
-   (or `/config/.git-credentials-familywall`). If `git config credential.helper` is empty in this repo, run once:
-   `git config credential.helper 'store --file=/homeassistant/.git-credentials-familywall'`
+   Push uses a git credential file the user created with the File editor: `/homeassistant/git-credentials-familywall`
+   (if your container mounts the config elsewhere, the same file name under that folder). If `git config credential.helper`
+   is empty or points elsewhere in this repo, run once:
+   `git config credential.helper 'store --file=/homeassistant/git-credentials-familywall'`
    `git config user.name OpenCode && git config user.email opencode@local`
    Never open, cat, print, copy or commit that file. Never ask for, print or embed a token.
    If the push fails with an authentication error, write "push auth failed" in your report and stop there.
