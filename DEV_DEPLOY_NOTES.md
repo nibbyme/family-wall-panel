@@ -29,3 +29,13 @@
 - Waste: "Ud i aften" chip on today when pickup is tomorrow, "Hentes" chip on the pickup day. Husk chips come from the AI Task and carry a date.
 - Old `family-day-card.yaml` is kept but superseded. Husk items now use `date` instead of `when`.
 - Tested with mock data only (see `previews/mock_preview.png`). Not yet run on the live HA.
+
+## 2026-12-07 07:5x UTC (OpenCode loop)
+
+- Pulled `claude/family-day-overview` (cd7e047 -> d5998c9). New: 2day/3day cards, expanded `family_day.yaml` (daily+trash+model sensors), AGENTS updated to 3-card deploy + model checks, mock preview.
+- Copied `packages/family_day.yaml` to `/homeassistant/packages/` (backup `family_day.yaml.bak_20261207_063032+`). Config check: valid. Reloaded template+script+automation. No restart.
+- Sensors OK: hourly 48 (first 07:00 4.6°C), daily 6 (today hi7.5/lo-0.8 rain0.7), calendar 8 events, trash 1 (2026-12-09 Restaffald). `sensor.family_day_model.days`=5 [I dag rows=15 ev=1 spans=1 chips=0; I morgen rows=17 ev=0 spans=1 chips=0; Onsdag rows=0 ev=3 chips=3; Torsdag rows=0 ev=2 chips=1; Fredag rows=0 ev=2 chips=1]. Saved `debug/model.json`.
+- Ran `script.family_day_husk_generate` (ai_task.openai_ai_task). Completed; `husk=[]` (no actionable items). Saved `debug/husk.json`. Re-read model after husk.
+- DEV `dev-dashboard/tomorrow` (index 8) rebuilt with 3 cards (content unchanged, grid-wrapped): 1) `family-2day-card.yaml` (full width), 2) `family-3day-card.yaml`, 3) `family-aula-card.yaml`. Old single-day card removed from DEV.
+- Render proof (HTTP 200): `debug/card_2day.md`+`debug/card_2day.svg` (4873B), `debug/card_3day.md`+`debug/card_3day.svg` (3468B), `debug/aula_render.md`.
+- Tablet: see 2-day hourly timeline (today+tomorrow) on top, 3-day summary below, Aula below that.
