@@ -69,7 +69,7 @@ content: |
   {% endfor %}
   {#- items -#}
   {% set it = namespace(l=[]) %}
-  {% if date.weekday() < 5 %}
+  {% if false and date.weekday() < 5 %}
   {% set it.l = it.l + [{'hf': DROPOFF, 'ehf': DROPOFF + 0.5, 'k': '%02d:%02d' | format(DROPOFF | int, ((DROPOFF % 1) * 60) | round | int), 'name': 'Aflevering', 'col': '#ffcc33'}] %}
   {% set it.l = it.l + [{'hf': PICKUP, 'ehf': PICKUP + 0.5, 'k': '%02d:%02d' | format(PICKUP | int, ((PICKUP % 1) * 60) | round | int), 'name': 'Afhentning', 'col': '#ffcc33'}] %}
   {% endif %}

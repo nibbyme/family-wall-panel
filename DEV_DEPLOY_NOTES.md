@@ -127,3 +127,9 @@
   - `/dev-dashboard/flow` -> flow-v1 verified (panel, 1 card). Render `debug/card_flow.svg`.
   - `/dev-dashboard/wall` -> stack-v1 verified (sections, first section replaced only, from `tomorrow`). Render `debug/card_wall.svg`.
 - Step 7: no `family_overview` found in dev-dashboard. `tomorrow` untouched (sections [2,2,3] intact). `wall` sections [1,2,3].
+
+## 2026-12-07 Claude (stack-v2)
+- Every day now has one quiet weather line: symbol + condition, plus rain period/amount, wind and frost when present
+  (frost now counts all day, e.g. "frost fra 16"). The separate daily-weather chips are gone; waste/Husk/alerts stay.
+- Drop-off/pickup rows removed (SHOW_SCHOOL = false in the stack card; disabled in the other cards too).
+- Single temperature when the daily forecast has no separate low (e.g. "4°" instead of "4–4°").

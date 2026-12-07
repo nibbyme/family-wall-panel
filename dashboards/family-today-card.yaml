@@ -20,7 +20,7 @@ content: |
   {% set cmp = -1 if tomorrow else nowh %}
   {#- items: calendar + drop-off/pickup on weekdays -#}
   {% set it = namespace(l=[]) %}
-  {% if wk %}
+  {% if wk and false %}
   {% set it.l = it.l + [{'hf': DROPOFF, 'ehf': DROPOFF + 0.5, 'k': '%02d:%02d' | format(DROPOFF | int, ((DROPOFF % 1) * 60) | round | int), 'name': 'Aflevering', 'col': '#ffcc33', 'out': true}] %}
   {% set it.l = it.l + [{'hf': PICKUP, 'ehf': PICKUP + 0.5, 'k': '%02d:%02d' | format(PICKUP | int, ((PICKUP % 1) * 60) | round | int), 'name': 'Afhentning', 'col': '#ffcc33', 'out': true}] %}
   {% endif %}
