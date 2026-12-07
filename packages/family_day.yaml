@@ -1,9 +1,10 @@
-# /config/packages/family_day.yaml
-# Data sources for the "family day" card. No AI involved.
-# Entities used: weather.openweathermap, calendar.sejlflodvej_50
+# /homeassistant/packages/family_day.yaml
+# Data for the family overview cards (2-day card A, 3-day card C, Aula card).
+# Entities used: weather.openweathermap, calendar.sejlflodvej_50, calendar.affalddk_sejlflodvej_50,
+#                binary_sensor.skybrud_varsel, binary_sensor.storm_varsel, input_text.aula_summary_*
 
 template:
-  # 1) Hourly forecast cache (weather entities no longer expose a forecast attribute)
+  # 1) Hourly forecast cache (about 48 hours)
   - trigger:
       - trigger: time_pattern
         minutes: "5"
@@ -25,7 +26,7 @@ template:
         state: "{{ now().isoformat() }}"
         attributes:
           hourly: |
-            {# OpenWeatherMap reports km/h; the card works in m/s #}
+            {# OpenWeatherMap reports km/h; the cards work in m/s #}
             {% set k = 1 / 3.6 if state_attr('weather.openweathermap', 'wind_speed_unit') == 'km/h' else 1 %}
             {% set ns = namespace(l=[]) %}
             {% for f in wx['weather.openweathermap'].forecast[:48] %}
@@ -40,7 +41,44 @@ template:
             {% endfor %}
             {{ ns.l }}
 
-  # 2) Shared Google calendar: today and tomorrow
+  # 2) Daily forecast cache (days 3 to 5 have no hourly data)
+  - trigger:
+      - trigger: time_pattern
+        minutes: "10"
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    action:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.openweathermap
+        data:
+          type: daily
+        response_variable: wxd
+    sensor:
+      - name: Family day daily
+        unique_id: family_day_daily
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+        attributes:
+          daily: |
+            {% set k = 1 / 3.6 if state_attr('weather.openweathermap', 'wind_speed_unit') == 'km/h' else 1 %}
+            {% set ns = namespace(l=[]) %}
+            {% for f in wxd['weather.openweathermap'].forecast[:6] %}
+              {% set ns.l = ns.l + [{
+                'd': (as_datetime(f.datetime) | as_local).date().isoformat(),
+                'hi': f.temperature | float(0),
+                'lo': (f.templow | default(f.temperature, true)) | float(0),
+                'rain': f.precipitation | default(0, true) | float(0),
+                'prob': f.precipitation_probability | default(0, true) | float(0),
+                'wind': (((f.wind_speed | default(0, true)) | float(0)) * k) | round(1),
+                'gust': (((f.wind_gust_speed | default(0, true)) | float(0)) * k) | round(1),
+                'cond': f.condition }] %}
+            {% endfor %}
+            {{ ns.l }}
+
+  # 3) Shared Google calendar, 5 days
   - trigger:
       - trigger: time_pattern
         minutes: "/15"
@@ -54,7 +92,7 @@ template:
           entity_id: calendar.sejlflodvej_50
         data:
           start_date_time: "{{ today_at('00:00') }}"
-          end_date_time: "{{ today_at('00:00') + timedelta(days=2) }}"
+          end_date_time: "{{ today_at('00:00') + timedelta(days=5) }}"
         response_variable: cal
     sensor:
       - name: Family day calendar
@@ -69,7 +107,36 @@ template:
             {% endfor %}
             {{ ns.l }}
 
-  # 3) Ultra-short "husk" actions, summarised from the Aula texts by the AI Task (see script below)
+  # 4) Waste collection calendar, 5 days
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/30"
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    action:
+      - action: calendar.get_events
+        target:
+          entity_id: calendar.affalddk_sejlflodvej_50
+        data:
+          start_date_time: "{{ today_at('00:00') }}"
+          end_date_time: "{{ today_at('00:00') + timedelta(days=5) }}"
+        response_variable: tcal
+    sensor:
+      - name: Family day trash
+        unique_id: family_day_trash
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+        attributes:
+          events: |
+            {% set ns = namespace(l=[]) %}
+            {% for e in tcal['calendar.affalddk_sejlflodvej_50'].events %}
+              {% set ns.l = ns.l + [{'s': e.start, 'title': e.summary}] %}
+            {% endfor %}
+            {{ ns.l }}
+
+  # 5) Short Husk actions, summarised from Aula by the AI Task (script below). Each item has a date.
   - trigger:
       - trigger: event
         event_type: family_day_husk_ready
@@ -80,6 +147,153 @@ template:
         state: "{{ now().isoformat() }}"
         attributes:
           husk: "{{ trigger.event.data['husk'] }}"
+
+  # 6) The model: one list of 5 days with everything the cards need. The cards only draw.
+  - sensor:
+      - name: Family day model
+        unique_id: family_day_model
+        state: "{{ now().strftime('%Y-%m-%d %H:%M') }}"
+        attributes:
+          days: |
+            {% set hrs = state_attr('sensor.family_day_hourly', 'hourly') or [] %}
+            {% set dly = state_attr('sensor.family_day_daily', 'daily') or [] %}
+            {% set evs = state_attr('sensor.family_day_calendar', 'events') or [] %}
+            {% set trs = state_attr('sensor.family_day_trash', 'events') or [] %}
+            {% set hk = state_attr('sensor.family_day_husk', 'husk') or [] %}
+            {% set DN = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'] %}
+            {% set CD = {'sunny': 'Sol', 'clear-night': 'Klart', 'partlycloudy': 'Delvist skyet', 'cloudy': 'Overskyet', 'rainy': 'Regn', 'pouring': 'Styrtregn', 'snowy': 'Sne', 'snowy-rainy': 'Slud', 'fog': 'Tåge', 'windy': 'Blæsende', 'windy-variant': 'Blæsende', 'lightning': 'Torden', 'lightning-rainy': 'Tordenbyger', 'hail': 'Hagl', 'exceptional': 'Ekstremt vejr'} %}
+            {% set out = namespace(days=[]) %}
+            {% for i in range(5) %}
+              {% set date = (now() + timedelta(days=i)).date() %}
+              {% set ds = date.isoformat() %}
+              {% set nds = (date + timedelta(days=1)).isoformat() %}
+              {# hourly rows for today and tomorrow #}
+              {% set rw = namespace(l=[]) %}
+              {% if i < 2 %}
+                {% for r in hrs %}
+                  {% set t = as_datetime(r.t) | as_local %}
+                  {% if t.date() == date and 6 <= t.hour <= 22 %}
+                    {% set rw.l = rw.l + [{'h': t.hour, 'temp': r.temp | float(0), 'rain': r.rain | float(0), 'prob': r.prob | float(0), 'wind': r.wind | float(0), 'gust': r.gust | float(0)}] %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+              {% set hourly = rw.l | length >= 4 %}
+              {% set dm = dly | selectattr('d', 'eq', ds) | list %}
+              {% set dd = dm[0] if dm | length > 0 else none %}
+              {# numbers #}
+              {% set s = namespace(lo=none, hi=none, rain=0, wmax=0, gmax=0, prob=0, cond='') %}
+              {% if hourly %}
+                {% set tl = rw.l | map(attribute='temp') | list %}
+                {% set s.lo = tl | min %}
+                {% set s.hi = tl | max %}
+                {% set s.rain = rw.l | map(attribute='rain') | sum %}
+                {% set s.wmax = rw.l | map(attribute='wind') | max %}
+                {% set s.gmax = rw.l | map(attribute='gust') | max %}
+                {% set s.prob = rw.l | map(attribute='prob') | max %}
+              {% endif %}
+              {% if dd %}
+                {% set s.lo = dd.lo %}
+                {% set s.hi = dd.hi %}
+                {% set s.cond = dd.cond %}
+                {% if not hourly %}
+                  {% set s.rain = dd.rain %}
+                  {% set s.wmax = dd.wind %}
+                  {% set s.gmax = dd.gust %}
+                  {% set s.prob = dd.prob %}
+                {% endif %}
+              {% endif %}
+              {# clothing #}
+              {% set wsel = rw.l | selectattr('h', 'in', [7, 8, 14, 15, 16]) | list %}
+              {% set tc = (wsel | map(attribute='temp') | min) if wsel | length > 0 else s.lo %}
+              {% if wsel | length > 0 %}
+                {% set wet = (wsel | map(attribute='prob') | max) >= 40 or (wsel | map(attribute='rain') | sum) >= 0.3 %}
+              {% else %}
+                {% set wet = s.prob >= 40 or s.rain >= 1 %}
+              {% endif %}
+              {% set sky = i == 0 and is_state('binary_sensor.skybrud_varsel', 'on') %}
+              {% set stm = i == 0 and is_state('binary_sensor.storm_varsel', 'on') %}
+              {% set windy = s.wmax >= 8 or s.gmax >= 14 or stm %}
+              {% if tc is none %}
+                {% set clothing = '' %}
+              {% else %}
+                {% set base = 'Overall, hue, vanter, varme støvler' if tc < 0 else 'Varm jakke, hue, handsker, foret fodtøj' if tc < 8 else 'Let jakke eller fleece, lange bukser' if tc < 14 else 'Tyndt lag, trøje i tasken' if tc < 20 else 'Korte ærmer, solhat' %}
+                {% set clothing = base ~ (', regntøj' if (wet or sky) else '') ~ (', vindtæt' if windy else '') %}
+              {% endif %}
+              {# spans on the hourly graph #}
+              {% set sp = namespace(l=[]) %}
+              {% if hourly %}
+                {% set rh = rw.l | selectattr('rain', 'ge', 0.05) | map(attribute='h') | list %}
+                {% if rh | length > 0 %}
+                  {% set sp.l = sp.l + [{'s': rh | min, 'e': (rh | max) + 1, 'kind': 'rain', 'text': 'Regn ' ~ ('%02d' | format(rh | min)) ~ '–' ~ ('%02d' | format((rh | max) + 1))}] %}
+                {% endif %}
+                {% set wh = namespace(l=[]) %}
+                {% for r in rw.l %}
+                  {% if r.wind >= 8 or r.gust >= 14 %}{% set wh.l = wh.l + [r.h] %}{% endif %}
+                {% endfor %}
+                {% if wh.l | length > 0 %}
+                  {% set sp.l = sp.l + [{'s': wh.l | min, 'e': (wh.l | max) + 1, 'kind': 'wind', 'text': 'Blæst ' ~ ('%02d' | format(wh.l | min)) ~ '–' ~ ('%02d' | format((wh.l | max) + 1))}] %}
+                {% endif %}
+                {% set fh = rw.l | selectattr('temp', 'lt', 0) | map(attribute='h') | list %}
+                {% if fh | length > 0 %}
+                  {% set sp.l = sp.l + [{'s': fh | min, 'e': (fh | max) + 1, 'kind': 'frost', 'text': ('Frost til ' ~ ('%02d' | format((fh | max) + 1))) if (fh | min) == rw.l[0].h else ('Frost fra ' ~ ('%02d' | format(fh | min)))}] %}
+                {% endif %}
+              {% endif %}
+              {# events #}
+              {% set tev = namespace(l=[], ad=[]) %}
+              {% for e in evs %}
+                {% set allday = (e.s | length) == 10 %}
+                {% if allday and e.s[:10] <= ds and ds < e.e[:10] %}
+                  {% set tev.ad = tev.ad + [e.title] %}
+                {% elif (not allday) and e.s[:10] == ds %}
+                  {% set sh = (e.s[11:13] | int(0)) + (e.s[14:16] | int(0)) / 60 %}
+                  {% set eh = ((e.e[11:13] | int(0)) + (e.e[14:16] | int(0)) / 60) if e.e[:10] == ds else 22 %}
+                  {% set tev.l = tev.l + [{'k': e.s[11:16], 'hf': sh, 'ehf': eh, 'title': e.title}] %}
+                {% endif %}
+              {% endfor %}
+              {# chips: alerts, waste, husk, all-day, daily weather #}
+              {% set ch = namespace(l=[]) %}
+              {% if sky %}{% set ch.l = ch.l + [{'kind': 'alert', 'text': 'Skybrud varsel'}] %}{% endif %}
+              {% if stm %}{% set ch.l = ch.l + [{'kind': 'alert', 'text': 'Storm varsel'}] %}{% endif %}
+              {% for t in trs %}
+                {% if t.s[:10] == ds %}
+                  {% set ch.l = ch.l + [{'kind': 'trash', 'text': 'Hentes: ' ~ (t.title | replace('&', 'og'))}] %}
+                {% elif i == 0 and t.s[:10] == nds %}
+                  {% set ch.l = ch.l + [{'kind': 'trashnow', 'text': 'Ud i aften: ' ~ (t.title | replace('&', 'og'))}] %}
+                {% endif %}
+              {% endfor %}
+              {% for h in hk %}
+                {% if h.date is defined and h.date == ds %}
+                  {% set ch.l = ch.l + [{'kind': 'husk', 'text': h.kid ~ ': ' ~ h.text}] %}
+                {% endif %}
+              {% endfor %}
+              {% for a in tev.ad %}
+                {% set ch.l = ch.l + [{'kind': 'event', 'text': a}] %}
+              {% endfor %}
+              {% if not hourly and tc is not none %}
+                {% if s.rain >= 1 %}{% set ch.l = ch.l + [{'kind': 'rain', 'text': 'Regn ' ~ (s.rain | round(1)) ~ ' mm'}] %}{% endif %}
+                {% if s.wmax >= 8 or s.gmax >= 14 %}{% set ch.l = ch.l + [{'kind': 'wind', 'text': 'Blæst ' ~ (s.wmax | round(0) | int) ~ ' m/s'}] %}{% endif %}
+                {% if s.lo < 0 %}{% set ch.l = ch.l + [{'kind': 'frost', 'text': 'Frost ' ~ (s.lo | round(0) | int) ~ '°'}] %}{% endif %}
+              {% endif %}
+              {% set out.days = out.days + [{
+                'i': i,
+                'date': ds,
+                'label': 'I dag' if i == 0 else 'I morgen' if i == 1 else DN[date.weekday()],
+                'dn': DN[date.weekday()],
+                'dd': date.day ~ '/' ~ date.month,
+                'lo': (s.lo | round(1)) if s.lo is not none else none,
+                'hi': (s.hi | round(1)) if s.hi is not none else none,
+                'rain': s.rain | round(1),
+                'wmax': s.wmax | round(1),
+                'gmax': s.gmax | round(1),
+                'cond': CD.get(s.cond, s.cond),
+                'clothing': clothing,
+                'hourly': hourly,
+                'rows': rw.l,
+                'spans': sp.l,
+                'chips': ch.l,
+                'events': tev.l }] %}
+            {% endfor %}
+            {{ out.days }}
 
 script:
   family_day_husk_generate:
@@ -93,20 +307,20 @@ script:
           entity_id: "{{ states.ai_task | map(attribute='entity_id') | list | first }}"
           instructions: |
             Du laver en ULTRAKORT huskeliste til en dansk familie med tre børn: William, Valde og Lilli.
-            I dag er {{ now().strftime('%A %d/%m/%Y') }} (Europe/Copenhagen).
-            Nedenfor står tekster fra Aula. De kan være forældede og blander nyheder med påmindelser.
+            I dag er {{ now().strftime('%A %Y-%m-%d') }} (Europe/Copenhagen).
+            Nedenfor står tekster fra Aula. De kan være forældede og blande nyheder med påmindelser.
 
             Regler:
-            - Tag KUN ting forældrene skal gøre eller huske i dag eller i morgen
+            - Tag KUN ting forældrene skal gøre eller huske i dag eller de næste 4 dage
               (medbring, tøj, madpakke, afhentning, aflysning, tilmelding med frist, fri, lukket, tur).
             - Ignorer nyheder, information, faste regler og alt med en dato der allerede er passeret.
-            - Ting uden dato må medtages hvis det tydeligt er en handling (fx "Husk: ...").
+            - Ting uden dato men som tydeligt er en handling (fx "Husk: ...") får dagens dato.
+            - "date" er den dag handlingen skal ske, som YYYY-MM-DD. Ligger datoen mere end 4 dage frem, så udelad punktet.
             - Hvert punkt: højst 6 ord, bydeform, ingen punktum. Eksempel: "Regntøj og gummistøvler med".
-            - "when" er "i dag", "i morgen" eller "senere" (hvis datoen ligger efter i morgen).
-            - Højst 5 punkter i alt. Er der intet at huske, returner [].
+            - Højst 6 punkter i alt. Er der intet at huske, returner [].
 
             Returner KUN gyldig JSON uden forklaring og uden markdown:
-            [{"kid":"Valde","text":"Regntøj og gummistøvler med","when":"i dag"}]
+            [{"kid":"Valde","text":"Regntøj og gummistøvler med","date":"YYYY-MM-DD"}]
 
             WILLIAM: {{ states('input_text.aula_summary_william') }}
             VALDE: {{ states('input_text.aula_summary_valde') }}

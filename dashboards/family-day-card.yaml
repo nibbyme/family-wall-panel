@@ -20,8 +20,7 @@ content: |
   {% endif %}
   {% endfor %}
   {% set evs = ev.l | sort(attribute='k') %}
-  {% set want = 'i morgen' if after else 'i dag' %}
-  {% set hk = (state_attr('sensor.family_day_husk', 'husk') or []) | selectattr('when', 'eq', want) | list %}
+  {% set hk = (state_attr('sensor.family_day_husk', 'husk') or []) | selectattr('date', 'eq', ds) | list %}
   ## {{ 'I morgen' if after else 'I dag' }} · {{ dn }} {{ day.day }}/{{ day.month }}
 
   {% if is_state('binary_sensor.skybrud_varsel', 'on') %}

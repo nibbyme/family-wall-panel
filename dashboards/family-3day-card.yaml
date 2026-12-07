@@ -1,0 +1,53 @@
+type: markdown
+content: |
+  {% macro chips(items, x0, y0, maxw, maxrows, rc) %}
+  {% set ns = namespace(x=0, row=0, out='', shown=0) %}
+  {% set mc = ((maxw - 18) / 6.9) | int %}
+  {% for c in items %}
+  {% set tx = c.text | truncate(mc, true, '…', 0) %}
+  {% set w = (tx | length) * 6.9 + 18 %}
+  {% if ns.x > 0 and ns.x + w > maxw %}{% set ns.row = ns.row + 1 %}{% set ns.x = 0 %}{% endif %}
+  {% if ns.row < maxrows %}
+  {% set bg = {'alert': '#7a2b2b', 'trash': '#2f5d3a', 'trashnow': '#3f9150', 'husk': '#6a4e1a', 'event': '#4a4a4a', 'rain': '#1f4a7a', 'wind': '#4a545e', 'frost': '#2d4a66'}[c.kind] | default('#4a4a4a') %}
+  {% set fg = {'alert': '#ffc9c9', 'trash': '#a8e0b4', 'trashnow': '#ffffff', 'husk': '#ffd98a', 'event': '#ffffff', 'rain': '#9ec5ee', 'wind': '#d3dae0', 'frost': '#bfe3ff'}[c.kind] | default('#ffffff') %}
+  {% set ns.out = ns.out ~ '<rect x="' ~ (x0 + ns.x) ~ '" y="' ~ (y0 + ns.row * 28) ~ '" width="' ~ w ~ '" height="24" rx="8" fill="' ~ bg ~ '"/><text x="' ~ (x0 + ns.x + 10) ~ '" y="' ~ (y0 + ns.row * 28 + 17) ~ '" font-size="14" fill="' ~ fg ~ '">' ~ (tx | e) ~ '</text>' %}
+  {% set ns.x = ns.x + w + 6 %}
+  {% set ns.shown = ns.shown + 1 %}
+  {% endif %}
+  {% endfor %}
+  {% set rc.rows = (ns.row + 1) if items | length > 0 else 0 %}
+  {{ ns.out }}
+  {% endmacro %}
+  {% set days = (state_attr('sensor.family_day_model', 'days') or [])[2:5] %}
+  {% if days | length > 0 %}
+  {% set pos = namespace(y=0, body='') %}
+  {% for d in days %}
+  {% set items = (d.events | map(attribute='k') | list) %}
+  {% set evc = namespace(l=[]) %}
+  {% for e in d.events %}{% set evc.l = evc.l + [{'kind': 'event', 'text': e.k ~ ' ' ~ e.title}] %}{% endfor %}
+  {% set all = evc.l + d.chips %}
+  {% set rc = namespace(rows=0) %}
+  {% set cs = chips(all, 14, pos.y + 92, 532, 3, rc) %}
+  {% set H = 100 + (rc.rows * 28 if rc.rows > 0 else -6) %}
+  {% set part %}
+  <rect x="0" y="{{ pos.y }}" width="560" height="{{ H }}" rx="10" fill="#262626"/>
+  <text x="14" y="{{ pos.y + 30 }}" font-size="22" fill="#fff">{{ d.dn }} <tspan font-size="15" fill="#8fa3b5">{{ d.dd }}</tspan></text>
+  {% if d.lo is not none %}
+  <text x="546" y="{{ pos.y + 30 }}" font-size="21" text-anchor="end" fill="#9ab">{{ d.lo | round(0) | int }}–{{ d.hi | round(0) | int }}°</text>
+  {% endif %}
+  <text x="14" y="{{ pos.y + 55 }}" font-size="15" fill="#aab">{{ d.cond | e }}</text>
+  <text x="14" y="{{ pos.y + 78 }}" font-size="15" fill="#e8d9a8">{{ d.clothing | truncate(70, true, '…', 0) | e }}</text>
+  {{ cs }}
+  {% endset %}
+  {% set pos.body = pos.body ~ part %}
+  {% set pos.y = pos.y + H + 10 %}
+  {% endfor %}
+  {% set svg %}
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 {{ pos.y }}" width="560" height="{{ pos.y }}" font-family="sans-serif">
+  {{ pos.body }}
+  </svg>
+  {% endset %}
+  <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
+  {% else %}
+  Overblikket er ikke klar endnu.
+  {% endif %}

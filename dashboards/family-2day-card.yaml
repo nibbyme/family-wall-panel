@@ -1,0 +1,95 @@
+type: markdown
+content: |
+  {% macro chips(items, x0, y0, maxw, maxrows, rc) %}
+  {% set ns = namespace(x=0, row=0, out='', shown=0) %}
+  {% set mc = ((maxw - 18) / 6.9) | int %}
+  {% for c in items %}
+  {% set tx = c.text | truncate(mc, true, '…', 0) %}
+  {% set w = (tx | length) * 6.9 + 18 %}
+  {% if ns.x > 0 and ns.x + w > maxw %}{% set ns.row = ns.row + 1 %}{% set ns.x = 0 %}{% endif %}
+  {% if ns.row < maxrows %}
+  {% set bg = {'alert': '#7a2b2b', 'trash': '#2f5d3a', 'trashnow': '#3f9150', 'husk': '#6a4e1a', 'event': '#4a4a4a', 'rain': '#1f4a7a', 'wind': '#4a545e', 'frost': '#2d4a66'}[c.kind] | default('#4a4a4a') %}
+  {% set fg = {'alert': '#ffc9c9', 'trash': '#a8e0b4', 'trashnow': '#ffffff', 'husk': '#ffd98a', 'event': '#ffffff', 'rain': '#9ec5ee', 'wind': '#d3dae0', 'frost': '#bfe3ff'}[c.kind] | default('#ffffff') %}
+  {% set ns.out = ns.out ~ '<rect x="' ~ (x0 + ns.x) ~ '" y="' ~ (y0 + ns.row * 26) ~ '" width="' ~ w ~ '" height="22" rx="7" fill="' ~ bg ~ '"/><text x="' ~ (x0 + ns.x + 9) ~ '" y="' ~ (y0 + ns.row * 26 + 16) ~ '" font-size="13" fill="' ~ fg ~ '">' ~ (tx | e) ~ '</text>' %}
+  {% set ns.x = ns.x + w + 6 %}
+  {% set ns.shown = ns.shown + 1 %}
+  {% endif %}
+  {% endfor %}
+  {% if ns.shown < items | length %}
+  {% set ns.out = ns.out ~ '<text x="' ~ (x0 + maxw - 4) ~ '" y="' ~ (y0 + (maxrows - 1) * 26 + 16) ~ '" font-size="13" text-anchor="end" fill="#aaa">+' ~ (items | length - ns.shown) ~ '</text>' %}
+  {% endif %}
+  {% set rc.rows = (ns.row + 1) if items | length > 0 else 0 %}
+  {{ ns.out }}
+  {% endmacro %}
+  {% set days = (state_attr('sensor.family_day_model', 'days') or [])[:2] %}
+  {% if days | length == 2 %}
+  {% set pre = namespace(out=[], mx=0) %}
+  {% for d in days %}
+  {% set rc0 = namespace(rows=0) %}
+  {% set o = chips(d.chips, 44 + loop.index0 * 258, 56, 244, 3, rc0) %}
+  {% set pre.out = pre.out + [o] %}
+  {% set pre.mx = [pre.mx, rc0.rows] | max %}
+  {% endfor %}
+  {% set HH = 24 %}
+  {% set Y0 = 56 + ([pre.mx, 1] | max) * 26 + 8 %}
+  {% set nowh = now().hour + now().minute / 60 %}
+  {% set svg %}
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 {{ Y0 + 16 * HH + 12 }}" width="560" height="{{ Y0 + 16 * HH + 12 }}" font-family="sans-serif">
+  {% for h in range(6, 23, 2) %}
+  <text x="36" y="{{ Y0 + (h - 6) * HH + 5 }}" font-size="14" text-anchor="end" fill="#aaa">{{ '%02d' | format(h) }}</text>
+  {% endfor %}
+  {% for d in days %}
+  {% set ci = loop.index0 %}
+  {% set x0 = 44 + ci * 258 %}
+  {% set cw = 250 %}
+  <text x="{{ x0 + 4 }}" y="26" font-size="21" fill="#fff">{{ d.label }} · {{ d.dn[:3] }} {{ d.dd }}</text>
+  {% if d.lo is not none %}
+  <text x="{{ x0 + cw - 4 }}" y="26" font-size="19" text-anchor="end" fill="#9ab">{{ d.lo | round(0) | int }}–{{ d.hi | round(0) | int }}°</text>
+  {% endif %}
+  <text x="{{ x0 + 4 }}" y="46" font-size="13" fill="#8fa3b5">{{ d.rain }} mm · {{ d.wmax | round(0) | int }} m/s{{ ' · ' ~ d.cond if d.cond }}</text>
+  {{ pre.out[ci] }}
+  <rect x="{{ x0 }}" y="{{ Y0 }}" width="{{ cw }}" height="{{ 16 * HH }}" rx="6" fill="#262626"/>
+  <rect x="{{ x0 }}" y="{{ Y0 + 1.5 * HH }}" width="{{ cw }}" height="{{ HH }}" fill="#378ADD" fill-opacity="0.09"/>
+  <rect x="{{ x0 }}" y="{{ Y0 + 8 * HH }}" width="{{ cw }}" height="{{ 2.5 * HH }}" fill="#378ADD" fill-opacity="0.09"/>
+  {% for h in range(8, 22, 2) %}
+  <line x1="{{ x0 }}" x2="{{ x0 + cw }}" y1="{{ Y0 + (h - 6) * HH }}" y2="{{ Y0 + (h - 6) * HH }}" stroke="#383838" stroke-width="0.8"/>
+  {% endfor %}
+  {% for r in d.rows if r.h < 22 %}
+  {% set c = 'rgba(55,138,221,' ~ ([1, 0.45 + r.rain / 2] | min) ~ ')' if r.rain >= 0.05 else '#9aa7b5' if (r.wind >= 8 or r.gust >= 14) else '#bfe3ff' if r.temp < 0 else '' %}
+  {% if c %}<rect x="{{ x0 }}" y="{{ Y0 + (r.h - 6) * HH }}" width="8" height="{{ HH }}" fill="{{ c }}"/>{% endif %}
+  {% endfor %}
+  {% set ly = namespace(y=0) %}
+  {% for sp in d.spans | sort(attribute='s') %}
+  {% set sy = [Y0 + (sp.s - 6) * HH + 15, ly.y + 16] | max %}
+  <text x="{{ x0 + 52 }}" y="{{ sy }}" font-size="12" fill="{{ {'rain': '#7fb6f2', 'wind': '#c3ccd5', 'frost': '#bfe3ff'}[sp.kind] }}">{{ sp.text | e }}</text>
+  {% set ly.y = sy %}
+  {% endfor %}
+  {% for r in d.rows if r.h in [8, 12, 16, 20] %}
+  <text x="{{ x0 + 44 }}" y="{{ Y0 + (r.h - 6) * HH + 6 }}" font-size="17" text-anchor="end" fill="#fff">{{ r.temp | round(0) | int }}°</text>
+  {% endfor %}
+  {% for e in d.events if 6 <= e.hf <= 22 %}
+  {% set ey = Y0 + (e.hf - 6) * HH %}
+  {% set eh = [[(e.ehf - e.hf) * HH - 2, HH] | max, 16 * HH - (e.hf - 6) * HH] | min %}
+  <rect x="{{ x0 + 128 }}" y="{{ ey }}" width="{{ cw - 134 }}" height="{{ eh }}" rx="5" fill="#fff" fill-opacity="0.17" stroke="#ddd" stroke-width="1"/>
+  {% if eh >= 40 %}
+  <text x="{{ x0 + 134 }}" y="{{ ey + 16 }}" font-size="12" fill="#cfd6dd">{{ e.k }}</text>
+  <text x="{{ x0 + 134 }}" y="{{ ey + 34 }}" font-size="14" fill="#fff">{{ e.title | truncate(15, true, '…', 0) | e }}</text>
+  {% else %}
+  <text x="{{ x0 + 134 }}" y="{{ ey + 17 }}" font-size="14" fill="#fff">{{ (e.k ~ ' ' ~ e.title) | truncate(15, true, '…', 0) | e }}</text>
+  {% endif %}
+  {% endfor %}
+  {% if ci == 0 and 6 <= nowh <= 22 %}
+  <line x1="{{ x0 }}" x2="{{ x0 + cw }}" y1="{{ Y0 + (nowh - 6) * HH }}" y2="{{ Y0 + (nowh - 6) * HH }}" stroke="#f0b429" stroke-width="2"/>
+  <text x="{{ x0 + cw - 4 }}" y="{{ Y0 + (nowh - 6) * HH - 4 }}" font-size="12" text-anchor="end" fill="#f0b429">Nu</text>
+  {% endif %}
+  {% endfor %}
+  </svg>
+  {% endset %}
+  <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
+
+  {% for d in days if d.clothing %}
+  - 👕 **{{ d.label }}:** {{ d.clothing }}
+  {% endfor %}
+  {% else %}
+  Overblikket er ikke klar endnu.
+  {% endif %}

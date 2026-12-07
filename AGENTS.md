@@ -43,18 +43,25 @@ Everything else: just do it.
 3. Run the config check. If it fails: read the error, fix our file, re-run. Up to 2 attempts.
    If still failing: restore the backup, reload, and report the exact error.
 4. Reload templates, scripts and automations. Wait 60 seconds.
-5. Read `sensor.family_day_hourly` (attribute `hourly`) and `sensor.family_day_calendar` (attribute `events`).
+5. Check the data sensors (print the first items of each, in your report only if something is empty):
+   - `sensor.family_day_hourly` attribute `hourly` (about 48 items)
+   - `sensor.family_day_daily` attribute `daily` (about 6 items)
+   - `sensor.family_day_calendar` attribute `events`, `sensor.family_day_trash` attribute `events`
+   - `sensor.family_day_model` attribute `days`: must be a list of 5 days. Save it to `debug/model.json`.
    Then run `script.family_day_husk_generate` once, wait up to 60 seconds and read `sensor.family_day_husk`
-   (attribute `husk`, a list of kid/text/when). It needs an `ai_task.*` entity: the script picks the first one.
-   If none exists or the AI call fails, save the error to `debug/husk_error.txt`, and carry on with the rest.
-   Save the husk list to `debug/husk.json`.
-6. Deploy TWO cards as Manual markdown cards in the DEV `tomorrow` view (content unchanged):
-   - `dashboards/family-day-card.yaml`: the day overview, FIRST and full width.
-   - `dashboards/family-aula-card.yaml`: the Aula messages, second, below or beside the first.
+   (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
+   If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
+   Save the husk list to `debug/husk.json`. Wait ~30 seconds after the husk event, then re-read the model sensor.
+6. Deploy THREE cards as Manual markdown cards in the DEV `tomorrow` view (content unchanged):
+   - `dashboards/family-2day-card.yaml`: today and tomorrow (layout A). FIRST, full width.
+   - `dashboards/family-3day-card.yaml`: the three days after that. SECOND, full width, directly below the first.
+   - `dashboards/family-aula-card.yaml`: the full Aula messages. THIRD, below or beside.
+   `dashboards/family-day-card.yaml` is the OLD single-day card. Do not deploy it. Remove it from DEV if it is there.
 7. **Render proof (you cannot take screenshots, so do this instead):**
    - POST each card's `content:` text to the HA template API (`/api/template`). Save the responses to
-     `debug/card_render.md` (day card) and `debug/aula_render.md` (Aula card).
-   - The day card output contains `data:image/svg+xml;base64,...`. Decode that base64 string into `debug/timeline.svg`.
+     `debug/card_2day.md`, `debug/card_3day.md` and `debug/aula_render.md`.
+   - The 2day and 3day outputs contain `data:image/svg+xml;base64,...`. Decode each base64 string into
+     `debug/card_2day.svg` and `debug/card_3day.svg`.
    - If the template API returns an error, save the error text to `debug/card_render_error.txt`.
 8. Append a dated entry to `DEV_DEPLOY_NOTES.md`: what changed, why, what to look at on the tablet.
 9. Commit and push (`git add -A && git commit && git push`). Commit message: one line saying what changed.
@@ -72,7 +79,7 @@ If you change a repo file to make it work, commit the change so the repo stays t
 ## Known limits (do not try to fix these)
 
 - Aula summaries are `input_text` (255 character limit), so the full Aula card can show cut-off text. The cause is the
-  automation that writes them, not these files. The short "Husk" list on the day card is made from the same text.
+  automation that writes them, not these files. The short Husk chips on the day cards are made from the same text by the AI Task.
 - The timeline is an embedded SVG in a Markdown card. If `debug/timeline.svg` looks right but the tablet shows
   a broken image, report it. Do not replace the approach on your own.
 - The skybrud warning shows as text only, not as a band on the timeline.

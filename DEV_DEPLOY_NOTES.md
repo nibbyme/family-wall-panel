@@ -21,3 +21,11 @@
 - DEV `dev-dashboard` view `tomorrow` (index 8) rebuilt with 2 cards (content unchanged, wrapped in grid sections): 1) `family-day-card.yaml` (full width), 2) `family-aula-card.yaml` below.
 - Render proof: POSTed both templates to `http://supervisor/core/api/template` (HTTP 200). Saved `debug/card_render.md`, `debug/aula_render.md`. Decoded SVG to `debug/timeline.svg` (3813 bytes, valid XML, contains "11:00 K: Psykolog", "Aflev.", "Afhentning").
 - Look at tablet `/dev-dashboard/tomorrow`: new larger timeline (560x360) with day header + Husk section (empty now) + Aula card below. No visual screenshot possible from runtime.
+
+## 2026-12-07 Claude (5-day design)
+- New: `dashboards/family-2day-card.yaml` (today + tomorrow, layout A) and `dashboards/family-3day-card.yaml` (next 3 days, layout C).
+- Package now builds `sensor.family_day_model` (5 days) from hourly + daily forecast, shared calendar (5 days), waste calendar and Husk items.
+  The cards only draw it. If a card looks wrong, read `debug/model.json` first.
+- Waste: "Ud i aften" chip on today when pickup is tomorrow, "Hentes" chip on the pickup day. Husk chips come from the AI Task and carry a date.
+- Old `family-day-card.yaml` is kept but superseded. Husk items now use `date` instead of `when`.
+- Tested with mock data only (see `previews/mock_preview.png`). Not yet run on the live HA.
