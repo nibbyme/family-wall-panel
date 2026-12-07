@@ -1,0 +1,42 @@
+{
+ "cards": [
+  {
+   "content": "{% set d = state_attr('sensor.family_overview', 'data') %}\n{% if d is mapping and d.days is defined %}\n{% set emo = {'mdi:hanger': '🧥', 'mdi:umbrella': '☂️', 'mdi:weather-windy': '💨', 'mdi:weather-pouring': '🌧️', 'mdi:home': '🏠', 'mdi:calendar': '📅', 'mdi:school': '🏫', 'mdi:ghost': '🎃', 'mdi:tshirt-crew': '👕', 'mdi:white-balance-sunny': '☀️', 'mdi:weather-snowy': '❄️', 'mdi:weather-snowy-rainy': '🌨️', 'mdi:weather-fog': '🌫️', 'mdi:boots': '🥾', 'mdi:bag-personal': '🎒'} %}\n{% for day in d.days %}\n## {{ day.title }}\n{{ day.summary }}\n{% for c in day.chips | default([]) %}- {{ emo.get(c.icon, '•') }} **{{ c.when }}** {{ c.text }}\n{% endfor %}\n{% if day.husk %}**Husk:** {{ day.husk | join(' · ') }}{% endif %}\n\n{% endfor %}\n<small>Opdateret {{ states('sensor.family_overview') | as_timestamp | timestamp_custom('%d/%m kl. %H:%M') }}</small>\n{% else %}\n## Familieoverblik\nOverblikket er ikke genereret endnu. Tryk på **Opdater overblik** nedenfor.\n{% endif %}\n",
+   "type": "markdown"
+  },
+  {
+   "card": {
+    "icon": "mdi:alert",
+    "icon_color": "red",
+    "multiline_secondary": true,
+    "primary": "{{ (state_attr('sensor.family_overview', 'data') or {}).alert | default('Varsel') }}",
+    "tap_action": {
+     "action": "none"
+    },
+    "type": "custom:mushroom-template-card"
+   },
+   "conditions": [
+    {
+     "condition": "template",
+     "value_template": "{% set d = state_attr('sensor.family_overview', 'data') %} {{ d is mapping and ((d.alert | default('')) | trim) != '' }}"
+    }
+   ],
+   "type": "conditional"
+  },
+  {
+   "icon": "mdi:refresh",
+   "name": "Opdater overblik",
+   "show_state": false,
+   "tap_action": {
+    "action": "perform-action",
+    "perform_action": "script.family_overview_generate"
+   },
+   "type": "button"
+  }
+ ],
+ "icon": "mdi:calendar-today",
+ "index": 6,
+ "path": "overview2",
+ "title": "Overblik 2",
+ "type": "masonry"
+}

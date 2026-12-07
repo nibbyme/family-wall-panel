@@ -1,0 +1,102 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="sans-serif">
+<text x="40" y="66" font-size="56" fill="#fff">Mandag <tspan font-size="36" fill="#8fa3b5">7/12</tspan></text>
+<text x="1160" y="66" font-size="52" text-anchor="end" fill="#9ab">-1–7°</text>
+<text x="40" y="120" font-size="36" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, regntøj</text><rect x="192" y="176" width="8" height="513.0" rx="4" fill="#3c3c3c"/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<rect x="187" y="509.9" width="18" height="65.70000000000005" rx="9" fill="#378ADD"/>
+
+
+
+
+
+
+<g opacity="0.33">
+<text x="160" y="283.64" font-size="54" text-anchor="end" fill="#aaa">07:30</text>
+<circle cx="196" cy="262.4" r="21.2" fill="#ffcc33" stroke="#141414" stroke-width="3"/>
+
+<text x="236" y="283.64" font-size="59" fill="#fff">Aflevering</text>
+</g>
+
+
+
+
+
+
+
+<rect x="24" y="322.4" width="846" height="177.0" rx="18" fill="#262626"/>
+<text x="160" y="432.14" font-size="62" text-anchor="end" fill="#f0b429">11:00</text>
+<circle cx="196" cy="410.9" r="28.3" fill="#c58af9" stroke="#141414" stroke-width="4"/>
+
+<text x="236" y="403.34" font-size="57" fill="#fff">Kristina: Psykolog</text>
+
+
+<text x="238" y="467.59999999999997" font-size="37" fill="#9aa">nu</text>
+
+
+
+
+
+
+<g opacity="1">
+<text x="160" y="580.64" font-size="54" text-anchor="end" fill="#aaa">14:00</text>
+<circle cx="196" cy="559.4" r="21.2" fill="#ffcc33" stroke="#141414" stroke-width="3"/>
+
+<text x="236" y="580.64" font-size="59" fill="#fff">Afhentning</text>
+</g>
+
+
+<text x="236" y="704" font-size="30">
+<tspan  fill="#7fb6f2">☂ Regn 13–15</tspan>
+</text>
+
+
+<rect x="870" y="176" width="300" height="170" rx="18" fill="#202020"/>
+<text x="900" y="284" font-size="100" fill="#fff">4°</text>
+<text x="900" y="324" font-size="24" fill="#8fa3b5">nu · 11:20</text>
+
+
+
+
+
+
+<text x="1190" y="714" font-size="14" text-anchor="end" fill="#555">today-v3</text>
+</svg>
