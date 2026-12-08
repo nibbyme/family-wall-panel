@@ -7,12 +7,12 @@
 
 
 
-<rect x="12" y="8" width="578.2" height="704" rx="16" fill="#1d242c"/>
+<rect x="12" y="8" width="661.8" height="704" rx="16" fill="#1d242c"/>
 
-<text x="30" y="68" font-size="44" fill="#fff">I dag <tspan font-size="26" fill="#8fa3b5">7/12</tspan></text>
+<text x="30" y="68" font-size="44" fill="#fff">I dag <tspan font-size="26" fill="#8fa3b5">8/12</tspan></text>
 
 
-<text x="574.2" y="68" font-size="37" text-anchor="end" fill="#9ab">-1–7°</text>
+<text x="657.8" y="68" font-size="37" text-anchor="end" fill="#9ab">-1–7°</text>
 
 
 
@@ -24,6 +24,8 @@
 
 
 
+<rect x="26" y="145.2" width="633.8" height="33.6" rx="9" fill="#3f9150"/>
+<text x="38" y="168.72" font-size="21" fill="#ffffff">Ud i aften: Restaffald</text>
 
 
 
@@ -49,12 +51,12 @@
 
 
 
+<rect x="176.3" y="196.79999999999998" width="6" height="244.99999999999997" rx="3" fill="#3c3c3c"/>
 
 
 
 
 
-<rect x="176.3" y="157.2" width="6" height="375.00000000000006" rx="3" fill="#3c3c3c"/>
 
 
 
@@ -145,36 +147,20 @@
 
 
 
-<g opacity="0.33">
-<text x="148.8" y="246.72" font-size="40" text-anchor="end" fill="#aaa">07:30</text>
-<circle cx="179.3" cy="232.2" r="14.1" fill="#ffcc33" stroke="#1d242c" stroke-width="3"/>
-<text x="211.8" y="248.04" font-size="44" fill="#fff">Aflevering</text>
-</g>
 
 
 
 
 
-<g opacity="0.33">
-<text x="148.8" y="346.71999999999997" font-size="40" text-anchor="end" fill="#aaa">11:00</text>
-<circle cx="179.3" cy="332.2" r="14.1" fill="#c58af9" stroke="#1d242c" stroke-width="3"/>
-<text x="211.8" y="344.44" font-size="34" fill="#fff">Kristina: Psykolog</text>
-</g>
 
 
 
 
 
-<g opacity="0.33">
-<text x="148.8" y="446.71999999999997" font-size="40" text-anchor="end" fill="#aaa">14:00</text>
-<circle cx="179.3" cy="432.2" r="14.1" fill="#ffcc33" stroke="#1d242c" stroke-width="3"/>
-<text x="211.8" y="448.03999999999996" font-size="44" fill="#fff">Afhentning</text>
-</g>
 
 
 
 
-<text x="574.2" y="694" font-size="40" text-anchor="end" fill="#fff">5° <tspan font-size="18" fill="#8fa3b5">nu</tspan></text>
 
 
 
@@ -183,21 +169,16 @@
 
 
 
-<rect x="602.2" y="8" width="337.2" height="704" rx="16" fill="#1b1b1b"/>
 
-<text x="620.2" y="54" font-size="30" fill="#fff">Tirsdag <tspan font-size="18" fill="#8fa3b5">8/12</tspan></text>
 
 
-<text x="923.4000000000001" y="54" font-size="26" text-anchor="end" fill="#9ab">-2–6°</text>
 
 
 
 
 
-<text x="620.2" y="87.4" font-size="18" fill="#e8d9a8">Overall, hue, vanter, varme</text>
 
 
-<text x="620.2" y="109.9" font-size="18" fill="#e8d9a8">støvler</text>
 
 
 
@@ -224,11 +205,17 @@
 
 
 
+<rect x="18" y="226.79999999999995" width="649.8" height="160.0" rx="14" fill="#2b333c"/>
+<text x="148.8" y="322.63999999999993" font-size="44" text-anchor="end" fill="#f0b429">11:00</text>
+<circle cx="179.3" cy="306.79999999999995" r="18.5" fill="#c58af9" stroke="#2b333c" stroke-width="4"/>
+<text x="211.8" y="299.99999999999994" font-size="40" fill="#fff">Kristina: Telefonsam…</text>
 
+<text x="213.8" y="357.79999999999995" font-size="26" fill="#9aa">om 2 t 12 min</text>
 
 
 
 
+<text x="657.8" y="694" font-size="40" text-anchor="end" fill="#fff">2° <tspan font-size="18" fill="#8fa3b5">nu</tspan></text>
 
 
 
@@ -237,27 +224,34 @@
 
 
 
+<rect x="685.8" y="8" width="245.1" height="704" rx="16" fill="#1b1b1b"/>
 
+<text x="703.8" y="54" font-size="30" fill="#fff">Ons <tspan font-size="18" fill="#8fa3b5">9/12</tspan></text>
 
 
 
 
 
+<text x="703.8" y="91.4" font-size="24" fill="#9ab">0–6°</text>
 
 
 
+<text x="703.8" y="119.4" font-size="18" fill="#e8d9a8">Varm jakke, hue,</text>
 
 
+<text x="703.8" y="141.9" font-size="18" fill="#e8d9a8">handsker, foret</text>
 
 
+<text x="703.8" y="164.4" font-size="18" fill="#e8d9a8">fodtøj, regntøj</text>
 
 
 
 
 
+<rect x="699.8" y="192.9" width="217.1" height="27.200000000000003" rx="9" fill="#2f5d3a"/>
+<text x="711.8" y="211.94" font-size="17" fill="#a8e0b4">Hentes: Restaffald</text>
 
 
-<rect x="627.2" y="150.4" width="6" height="228.4" rx="3" fill="#3c3c3c"/>
 
 
 
@@ -305,6 +299,7 @@
 
 
 
+<rect x="710.8" y="238.10000000000002" width="6" height="165.2" rx="3" fill="#3c3c3c"/>
 
 
 
@@ -428,30 +423,20 @@
 
 
 
-<circle cx="630.2" cy="168.05" r="8" fill="#ffcc33" stroke="#1b1b1b" stroke-width="3"/>
-<text x="650.2" y="174.0" font-size="17" fill="#9aa">07:30</text>
 
-<text x="650.2" y="208.32" font-size="24" fill="#fff">Aflevering</text>
 
 
 
 
 
-<circle cx="630.2" cy="231.25" r="8" fill="#c58af9" stroke="#1b1b1b" stroke-width="3"/>
-<text x="650.2" y="237.2" font-size="17" fill="#9aa">11:00</text>
 
-<text x="650.2" y="271.52" font-size="24" fill="#fff">Kristina:</text>
 
-<text x="650.2" y="299.84" font-size="24" fill="#fff">Telefonsamtale med…</text>
 
 
 
 
 
-<circle cx="630.2" cy="323.25" r="8" fill="#ffcc33" stroke="#1b1b1b" stroke-width="3"/>
-<text x="650.2" y="329.2" font-size="17" fill="#9aa">14:00</text>
 
-<text x="650.2" y="363.52" font-size="24" fill="#fff">Afhentning</text>
 
 
 
@@ -461,37 +446,27 @@
 
 
 
-<rect x="951.4000000000001" y="8" width="236.6" height="704" rx="16" fill="#1b1b1b"/>
 
-<text x="969.4000000000001" y="54" font-size="30" fill="#fff">Ons <tspan font-size="18" fill="#8fa3b5">9/12</tspan></text>
 
 
 
 
 
-<text x="969.4000000000001" y="91.4" font-size="24" fill="#9ab">4–4°</text>
 
 
 
-<text x="969.4000000000001" y="119.4" font-size="18" fill="#e8d9a8">Varm jakke, hue,</text>
 
 
-<text x="969.4000000000001" y="141.9" font-size="18" fill="#e8d9a8">handsker, foret</text>
 
 
-<text x="969.4000000000001" y="164.4" font-size="18" fill="#e8d9a8">fodtøj, regntøj</text>
 
 
 
 
 
-<rect x="965.4000000000001" y="192.9" width="208.6" height="27.200000000000003" rx="9" fill="#2f5d3a"/>
-<text x="977.4000000000001" y="211.94" font-size="17" fill="#a8e0b4">Hentes: Restaffald</text>
 
 
 
-<rect x="965.4000000000001" y="226.10000000000002" width="208.6" height="27.200000000000003" rx="9" fill="#1f4a7a"/>
-<text x="977.4000000000001" y="245.14000000000001" font-size="17" fill="#9ec5ee">Regn 9.7 mm</text>
 
 
 
@@ -532,24 +507,33 @@
 
 
 
+<rect x="708.8" y="238.10000000000002" width="9" height="66.3558823529412" rx="4.5" fill="#378ADD"/>
 
 
 
 
+<circle cx="713.8" cy="255.75000000000003" r="8" fill="#7fd18b" stroke="#1b1b1b" stroke-width="3"/>
+<text x="733.8" y="261.70000000000005" font-size="17" fill="#9aa">10:45</text>
 
+<text x="733.8" y="296.02000000000004" font-size="24" fill="#fff">Valde:</text>
 
+<text x="733.8" y="324.34000000000003" font-size="24" fill="#fff">Øjenlæge</text>
 
 
 
 
 
+<circle cx="713.8" cy="347.75" r="8" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="3"/>
+<text x="733.8" y="353.7" font-size="17" fill="#9aa">15:00</text>
 
+<text x="733.8" y="388.02" font-size="24" fill="#fff">Michael: CPH</text>
 
 
 
 
 
 
+<text x="733.8" y="433.3" font-size="17" fill="#7fb6f2">☂ Regn 06–13, 7 mm</text>
 
 
 
@@ -557,49 +541,109 @@
 
 
 
-<rect x="976.4000000000001" y="271.3" width="6" height="291.59999999999997" rx="3" fill="#3c3c3c"/>
 
+<rect x="942.9" y="8" width="245.1" height="704" rx="16" fill="#1b1b1b"/>
 
+<text x="960.9" y="54" font-size="30" fill="#fff">Tor <tspan font-size="18" fill="#8fa3b5">10/12</tspan></text>
 
 
 
 
 
+<text x="960.9" y="91.4" font-size="24" fill="#9ab">-1–5°</text>
 
 
-<circle cx="979.4000000000001" cy="288.95" r="8" fill="#ffcc33" stroke="#1b1b1b" stroke-width="3"/>
-<text x="999.4000000000001" y="294.9" font-size="17" fill="#9aa">07:30</text>
 
-<text x="999.4000000000001" y="329.21999999999997" font-size="24" fill="#fff">Aflevering</text>
+<text x="960.9" y="119.4" font-size="18" fill="#e8d9a8">Overall, hue, vanter,</text>
 
 
+<text x="960.9" y="141.9" font-size="18" fill="#e8d9a8">varme støvler, vindtæt</text>
 
 
 
-<circle cx="979.4000000000001" cy="352.15" r="8" fill="#7fd18b" stroke="#1b1b1b" stroke-width="3"/>
-<text x="999.4000000000001" y="358.09999999999997" font-size="17" fill="#9aa">10:45</text>
 
-<text x="999.4000000000001" y="392.41999999999996" font-size="24" fill="#fff">Valde:</text>
 
-<text x="999.4000000000001" y="420.73999999999995" font-size="24" fill="#fff">Øjenlæge</text>
+<rect x="956.9" y="170.4" width="217.1" height="27.200000000000003" rx="9" fill="#4a545e"/>
+<text x="968.9" y="189.44" font-size="17" fill="#d3dae0">Blæst 8 m/s</text>
 
 
 
+<rect x="956.9" y="203.60000000000002" width="217.1" height="27.200000000000003" rx="9" fill="#2d4a66"/>
+<text x="968.9" y="222.64000000000001" font-size="17" fill="#bfe3ff">Frost -1°</text>
 
 
-<circle cx="979.4000000000001" cy="444.15" r="8" fill="#ffcc33" stroke="#1b1b1b" stroke-width="3"/>
-<text x="999.4000000000001" y="450.09999999999997" font-size="17" fill="#9aa">14:00</text>
 
-<text x="999.4000000000001" y="484.41999999999996" font-size="24" fill="#fff">Afhentning</text>
 
 
 
 
 
-<circle cx="979.4000000000001" cy="507.34999999999997" r="8" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="3"/>
-<text x="999.4000000000001" y="513.3" font-size="17" fill="#9aa">15:00</text>
 
-<text x="999.4000000000001" y="547.62" font-size="24" fill="#fff">Michael: CPH</text>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<rect x="967.9" y="248.8" width="6" height="165.2" rx="3" fill="#3c3c3c"/>
+
+
+
+
+
+
+
+
+
+<circle cx="970.9" cy="266.45" r="8" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="3"/>
+<text x="990.9" y="272.4" font-size="17" fill="#9aa">07:00</text>
+
+<text x="990.9" y="306.71999999999997" font-size="24" fill="#fff">Michael: CPH</text>
+
+
+
+
+
+<circle cx="970.9" cy="329.65" r="8" fill="#f0a35e" stroke="#1b1b1b" stroke-width="3"/>
+<text x="990.9" y="335.59999999999997" font-size="17" fill="#9aa">17:30</text>
+
+<text x="990.9" y="369.91999999999996" font-size="24" fill="#fff">William:</text>
+
+<text x="990.9" y="398.23999999999995" font-size="24" fill="#fff">Spejder</text>
 
 
 

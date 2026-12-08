@@ -133,3 +133,12 @@
   (frost now counts all day, e.g. "frost fra 16"). The separate daily-weather chips are gone; waste/Husk/alerts stay.
 - Drop-off/pickup rows removed (SHOW_SCHOOL = false in the stack card; disabled in the other cards too).
 - Single temperature when the daily forecast has no separate low (e.g. "4°" instead of "4–4°").
+
+## 2026-12-08 07:46–07:49 UTC (OpenCode loop, AGENTS v6e3cb0a)
+
+- Pulled `claude/family-day-overview` (6e3cb0a: card/stack-v2 + deploy script updates).
+- `packages/family_day.yaml` copied to `/homeassistant/packages/` (backup `family_day.yaml.bak_20261207_152527`, sha256 4d5302b8…). Config valid; template/script/automation reloaded; 60s wait. No restart.
+- Sensors OK: hourly 48, daily 6, calendar 7, trash 1, model days 5 (state 2026-12-08 08:47, "I dag"=Tirsdag 8/12). Saved `debug/model.json`.
+- `script.family_day_husk_generate` ran via pinned `ai_task.openai_ai_task`; completed, `sensor.family_day_husk` = `[]`. Saved `debug/husk.json`.
+- Deploy (all OK, `~/.ha_token`, http://homeassistant:8123): `today`=today-v3 verified, `row`=row-v2 verified, `flow`=flow-v1 verified, `wall`=stack-v2 verified (`--wall-from tomorrow`, first section replaced only). Renders in `debug/card_*.{md,svg}`; output in `debug/deploy_error.txt`.
+- `family_overview`: none found in dev-dashboard. `tomorrow` untouched (sections [2,2,3]); `wall` [1,2,3]. overview2 empty.
