@@ -26,7 +26,7 @@
 
 
 
-<rect x="60" y="184.34047619047618" width="10" height="20" rx="5" fill="#bfe3ff"/>
+<rect x="60" y="180.7214285714286" width="10" height="21.428571428571416" rx="5" fill="#bfe3ff"/>
 
 
 
@@ -60,14 +60,14 @@
 <text x="14" y="50" font-size="40" fill="#fff">I morgen <tspan font-size="19" fill="#8fa3b5">10/12</tspan></text>
 <text x="406" y="50" font-size="30" text-anchor="end" fill="#9ab">-1–5°</text>
 
-<text x="14" y="84.1875" font-size="19" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text>
+<text x="14" y="84.1875" font-size="19" fill="#e8d9a8">Overall, hue, vanter, varme støvler</text>
 
 
 
 
 
 
-<text x="14" y="113.15" font-size="18" fill="#a9c7e8">⛅ Delvist skyet · frost fra 17</text>
+<text x="14" y="113.15" font-size="18" fill="#a9c7e8">☁ Overskyet · frost fra 16</text>
 
 
 

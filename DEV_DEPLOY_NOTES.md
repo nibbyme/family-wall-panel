@@ -205,3 +205,11 @@
 - `dashboards/aula-section.json` v2: under each unread message two chips "✓ Michael" / "✓ Kristina". After tapping,
   the card shows "Læst af Kristina kl. 14:02" (or "7/12 kl. 08:15" if not today). Hold on the card: more-info.
 - `--fix-aula` upgrades the DEV Aula column once (also over the earlier confirm-tap version), then leaves it alone.
+
+## 2026-12-09 21:21 UTC (OpenCode loop, pulled aula-read fix)
+
+- `git pull` fik 514121d: `packages/family_aula_read.yaml` (script.aula_mark_read + read-status input_texts + reset-automation), `dashboards/aula-section.json` (Mushroom chips Michael/Kristina), deploy `--fix-aula`.
+- Kopierede begge packages + theme til `/homeassistant` (backups `*.bak_20261209_212119`). Config valid. Reloaded `frontend.reload_themes`, `template`, `script`, `automation` (ingen restart). 60s ventet.
+- Data OK: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 22:22). `family_day_husk_generate` kørt -> husk=[] (state 2026-12-09T21:22:41+00:00). Debug gemt.
+- Deploy dev-dashboard verificeret: today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2. Wall: base unchanged (in place) + `Aula section 3 replaced with read buttons (Michael/Kristina)` via `--fix-aula`. `tomorrow` urørt.
+- `family_overview` ikke fundet i `.storage/lovelace*`.
