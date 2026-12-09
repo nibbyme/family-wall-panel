@@ -1,0 +1,236 @@
+{
+  "cards": [],
+  "max_columns": 4,
+  "path": "wall",
+  "sections": [
+    {
+      "cards": [
+        {
+          "content": "{#- ===== settings (edit freely) ===== -#}\n{% set NAMES = {'K': 'Kristina', 'M': 'Michael', 'W': 'William', 'V': 'Valde', 'L': 'Lilli'} %}\n{% set COLORS = {'K': '#c58af9', 'M': '#5fb3f9', 'W': '#f0a35e', 'V': '#7fd18b', 'L': '#f27fb0'} %}\n{% set DROPOFF = 7.5 %}\n{% set PICKUP = 14.0 %}\n{% set SWITCH_HOUR = 20 %}\n{% set H = 760 %}\n{% set SHOW_SCHOOL = false %}\n{% set VERSION = 'stack-v2' %}\n{#- ===== geometry ===== -#}\n{% set W = 420 %}{% set TOP = 6 %}{% set BOT = H - 6 %}{% set BGAP = 10 %}\n{% set TX = 54 %}{% set DX = 66 %}{% set NXo = 82 %}\n{% set AV = W - NXo - 14 %}\n{% set bgc = {'alert': '#7a2b2b', 'trash': '#2f5d3a', 'trashnow': '#3f9150', 'husk': '#6a4e1a', 'event': '#3a3a3a', 'rain': '#1f4a7a', 'wind': '#4a545e', 'frost': '#2d4a66'} %}\n{% set fgc = {'alert': '#ffc9c9', 'trash': '#a8e0b4', 'trashnow': '#ffffff', 'husk': '#ffd98a', 'event': '#ffffff', 'rain': '#9ec5ee', 'wind': '#d3dae0', 'frost': '#bfe3ff'} %}\n{% set wxc = {'rain': '#7fb6f2', 'frost': '#bfe3ff', 'wind': '#c3ccd5'} %}\n{% set all = state_attr('sensor.family_day_model', 'days') or [] %}\n{% set nowh = now().hour + now().minute / 60 %}\n{% set skip = 1 if nowh >= SWITCH_HOUR else 0 %}\n{% set src = all[skip:] %}\n{% if src | length > 0 %}\n{#- ===== 1) entries ===== -#}\n{% set E = namespace(l=[]) %}\n{% for d in src %}\n{% set di = loop.index0 %}\n{% set big = di == 0 %}\n{% set focus = big and skip == 0 %}\n{% set date = (now() + timedelta(days=di + skip)).date() %}\n{#- weather periods (hourly days): rain > frost > wind, max 2 -#}\n{% set wp = namespace(l=[]) %}\n{% if d.hourly %}\n{% for kind in ['rain', 'frost', 'wind'] %}\n{% set run = namespace(s=none, e=none, mm=0, done=[]) %}\n{% for r in d.rows if r.h < 22 %}\n{% set hit = (r.rain >= 0.5 or (r.prob >= 40 and r.rain >= 0.1)) if kind == 'rain' else (r.temp < 0) if kind == 'frost' else (r.gust >= 14 or r.wind >= 10) %}\n{% if hit %}\n{% if run.s is none %}{% set run.s = r.h %}{% endif %}\n{% set run.e = r.h + 1 %}{% set run.mm = run.mm + r.rain %}\n{% elif run.s is not none %}\n{% set run.done = run.done + [{'s': run.s, 'e': run.e, 'mm': run.mm}] %}{% set run.s = none %}{% set run.mm = 0 %}\n{% endif %}\n{% endfor %}\n{% if run.s is not none %}{% set run.done = run.done + [{'s': run.s, 'e': run.e, 'mm': run.mm}] %}{% endif %}\n{% if run.done | length > 0 %}\n{% set bg = run.done | sort(attribute='mm', reverse=true) | first if kind == 'rain' else run.done[0] %}\n{% set wp.l = wp.l + [{'kind': kind, 's': [bg.s, 6] | max, 'e': [bg.e, 22] | min, 'mm': bg.mm}] %}\n{% endif %}\n{% endfor %}\n{% endif %}\n{% set wps = wp.l[:2] | sort(attribute='s') %}\n{#- header -#}\n{% set label = 'I dag' if focus else ('I morgen' if (di + skip) == 1 else d.dn) %}\n{% set cfs = 19 if big else 15 %}\n{% set cll = ((d.clothing | wordwrap(((W - 30) / (cfs * 0.52)) | int, true, '\\n')).split('\\n')[:2]) if (d.clothing and di + skip <= 1) else [] %}\n{% set E.l = E.l + [{'t': 'hdr', 'di': di, 'big': big, 'label': label, 'dd': d.dd, 'lo': d.lo, 'hi': d.hi, 'cll': cll, 'cfs': cfs, 'wps': wps, 'h': (58 if big else 40) + (cll | length) * cfs * 1.25 + 4}] %}\n{#- one quiet weather line for every day -#}\n{% set ICON = {'Sol': '☀', 'Klart': '☀', 'Delvist skyet': '⛅', 'Overskyet': '☁', 'Regn': '☂', 'Styrtregn': '☂', 'Sne': '❄', 'Slud': '❄', 'Hagl': '❄', 'Tåge': '≈', 'Blæsende': '≋', 'Torden': '⚡', 'Tordenbyger': '⚡'} %}\n{% set wsp = namespace(l=[(ICON[d.cond] ~ ' ' ~ d.cond) if d.cond in ICON else d.cond]) %}\n{% if d.hourly %}\n{% for wv in wps %}\n{% set rng = '%02d–%02d' | format(wv.s, wv.e) %}\n{% set first_h = d.rows[0].h if d.rows | length > 0 else 6 %}\n{% set wsp.l = wsp.l + [('regn ' ~ rng ~ ((', ' ~ (wv.mm | round(0) | int) ~ ' mm') if wv.mm >= 1 else '')) if wv.kind == 'rain' else (('frost til ' ~ '%02d' | format(wv.e)) if wv.s <= [first_h, 6] | max else ('frost fra ' ~ '%02d' | format(wv.s))) if wv.kind == 'frost' else ('blæst ' ~ rng)] %}\n{% endfor %}\n{% else %}\n{% if d.rain >= 0.5 %}{% set wsp.l = wsp.l + ['regn ' ~ ((d.rain | round(0) | int) if d.rain >= 1 else d.rain) ~ ' mm'] %}{% endif %}\n{% if d.gmax >= 14 or d.wmax >= 8 %}{% set wsp.l = wsp.l + ['vind til ' ~ ([d.gmax, d.wmax] | max | round(0) | int) ~ ' m/s'] %}{% endif %}\n{% if d.lo is not none and d.lo < 0 %}{% set wsp.l = wsp.l + ['frost'] %}{% endif %}\n{% endif %}\n{% set parts = wsp.l | select | list %}\n{% if d.cond in ['Regn', 'Styrtregn'] and parts | length > 1 and parts[1][:5] == 'regn ' %}\n{% set parts = [ICON[d.cond] ~ ' ' ~ (parts[1] | capitalize)] + parts[2:] %}\n{% endif %}\n{% set wtxt = parts | join(' · ') %}\n{% set wfs = 18 if big else 16 %}\n{% set wl = (wtxt | wordwrap(((W - 30) / (wfs * 0.55)) | int, true, '\\n')).split('\\n')[:2] if wtxt else [] %}\n{% if wl | length > 0 %}\n{% set E.l = E.l + [{'t': 'wxs', 'di': di, 'big': big, 'lines': wl, 'fs': wfs, 'h': (wl | length) * wfs * 1.3 + 6}] %}\n{% endif %}\n{#- chips as pills: waste, husk, alerts, all-day, daily weather (not the hourly weather periods) -#}\n{% set chips = d.chips | rejectattr('kind', 'in', ['rain', 'wind', 'frost']) | list %}\n{% set chs = chips[:4] if big else chips[:3] %}\n{% for ch in chs %}\n{% set E.l = E.l + [{'t': 'chip', 'di': di, 'big': big, 'kind': ch.kind, 'text': ch.text, 'h': 31 if big else 27}] %}\n{% endfor %}\n{% if chips | length > chs | length %}\n{% set E.l = E.l + [{'t': 'more', 'di': di, 'big': big, 'n': chips | length - chs | length, 'h': 16}] %}\n{% endif %}\n{% set E.l = E.l + [{'t': 'pad', 'di': di, 'big': big, 'h': 8}] %}\n{#- items -#}\n{% set it = namespace(l=[]) %}\n{% if SHOW_SCHOOL and date.weekday() < 5 %}\n{% set it.l = it.l + [{'hf': DROPOFF, 'ehf': DROPOFF + 0.5, 'k': '%02d:%02d' | format(DROPOFF | int, ((DROPOFF % 1) * 60) | round | int), 'name': 'Aflevering', 'col': '#ffcc33'}] %}\n{% set it.l = it.l + [{'hf': PICKUP, 'ehf': PICKUP + 0.5, 'k': '%02d:%02d' | format(PICKUP | int, ((PICKUP % 1) * 60) | round | int), 'name': 'Afhentning', 'col': '#ffcc33'}] %}\n{% endif %}\n{% for e in d.events %}\n{% set p = e.title[:1] if (e.title | length > 2 and e.title[1:2] == ':') else '' %}\n{% set nm = (NAMES[p] ~ ': ' ~ e.title[2:] | trim) if p in NAMES else e.title %}\n{% set it.l = it.l + [{'hf': e.hf, 'ehf': e.ehf, 'k': e.k, 'name': nm, 'col': COLORS[p] if p in COLORS else '#bbbbbb'}] %}\n{% endfor %}\n{% set items = it.l | sort(attribute='hf') %}\n{% set nx = namespace(i=-1) %}\n{% if focus %}{% for x in items %}{% if nx.i < 0 and x.ehf > nowh %}{% set nx.i = loop.index0 %}{% endif %}{% endfor %}{% endif %}\n{% for x in items %}\n{% set st = 'next' if loop.index0 == nx.i else ('past' if focus and (loop.index0 < nx.i or nx.i < 0) else 'item') %}\n{% set fz = (17 if st == 'past' else 22) if big else 19 %}\n{% set ls = [x.name] %}\n{% if st != 'next' and (x.name | length) * fz * 0.57 > AV %}\n{% set al = (x.name | wordwrap((AV / ((fz - 2) * 0.54)) | int, true, '\\n')).split('\\n') %}\n{% set ls = al[:2] if al | length <= 2 else [al[0], al[1] ~ '…'] %}\n{% endif %}\n{% set base = {'next': 72, 'past': 30, 'item': 38 if big else 31}[st] %}\n{% set E.l = E.l + [{'t': st, 'di': di, 'big': big, 'hf': x.hf, 'k': x.k, 'name': x.name, 'col': x.col, 'ls': ls, 'fz': fz, 'h': base + (ls | length - 1) * (fz - 2) * 1.15, 'mins': ((x.hf - nowh) * 60) | round(0) | int}] %}\n{% endfor %}\n{% if items | length == 0 %}\n{% set E.l = E.l + [{'t': 'none', 'di': di, 'big': big, 'h': 30}] %}\n{% endif %}\n{% set E.l = E.l + [{'t': 'end', 'di': di, 'big': big, 'h': (46 if focus else 8)}] %}\n{% endfor %}\n{#- ===== 2) stack top to bottom; a day header only starts if its first item also fits ===== -#}\n{% set F = namespace(y=TOP, l=[], over=0, stop=false, lastdi=-1) %}\n{% for e in E.l %}\n{% if not F.stop %}\n{% if e.di != F.lastdi and e.t == 'hdr' and F.lastdi >= 0 %}{% set F.y = F.y + BGAP %}{% endif %}\n{% set need = e.h + (70 if e.t == 'hdr' else 0) %}\n{% if F.y + need > BOT and e.t not in ['end', 'pad'] %}\n{% set F.stop = true %}\n{% else %}\n{% set F.l = F.l + [dict(e, y=F.y)] %}\n{% set F.y = F.y + e.h %}\n{% set F.lastdi = e.di %}\n{% endif %}\n{% endif %}\n{% if F.stop and e.t in ['item', 'past', 'next'] %}{% set F.over = F.over + 1 %}{% endif %}\n{% endfor %}\n{#- ===== 3) draw ===== -#}\n{% set svg %}\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{ W }} {{ H }}\" width=\"{{ W }}\" height=\"{{ H }}\" font-family=\"sans-serif\">\n{#- day blocks -#}\n{% for di in F.l | map(attribute='di') | unique | list %}\n{% set seg = F.l | selectattr('di', 'eq', di) | list %}\n{% set y0 = seg[0].y - 4 %}{% set y1 = (seg | last).y + (seg | last).h %}\n<rect x=\"2\" y=\"{{ y0 }}\" width=\"{{ W - 4 }}\" height=\"{{ y1 - y0 }}\" rx=\"14\" fill=\"{{ '#1d242c' if di == 0 else '#1b1b1b' }}\"/>\n{#- line through dots + weather rails -#}\n{% set its = seg | selectattr('t', 'in', ['item', 'past', 'next']) | list %}\n{% if its | length > 0 %}\n{% set ya = its[0].y + its[0].h / 2 %}{% set yb = (its | last).y + (its | last).h / 2 %}\n<rect x=\"{{ DX - 2 }}\" y=\"{{ ya }}\" width=\"4\" height=\"{{ [yb - ya, 1] | max }}\" fill=\"#3a3a3a\"/>\n{% set hd = seg | selectattr('t', 'eq', 'hdr') | first %}\n{% set an = namespace(l=[{'h': 6, 'y': ya - 16}]) %}\n{% for x in its %}{% set an.l = an.l + [{'h': x.hf, 'y': x.y + x.h / 2}] %}{% endfor %}\n{% set an.l = an.l + [{'h': 22, 'y': yb + 16}] %}\n{% for wv in hd.wps %}\n{% set yy = namespace(a=none, b=none) %}\n{% for i in range(an.l | length - 1) %}\n{% set A = an.l[i] %}{% set B = an.l[i + 1] %}\n{% if yy.a is none and A.h <= wv.s <= B.h %}{% set yy.a = A.y + ((wv.s - A.h) / ([B.h - A.h, 0.01] | max)) * (B.y - A.y) %}{% endif %}\n{% if A.h <= wv.e <= B.h %}{% set yy.b = A.y + ((wv.e - A.h) / ([B.h - A.h, 0.01] | max)) * (B.y - A.y) %}{% endif %}\n{% endfor %}\n{% if yy.a is not none and yy.b is not none %}\n<rect x=\"{{ DX - 6 + loop.index0 * 12 }}\" y=\"{{ yy.a }}\" width=\"10\" height=\"{{ [yy.b - yy.a, 20] | max }}\" rx=\"5\" fill=\"{{ {'rain': '#378ADD', 'frost': '#bfe3ff', 'wind': '#9aa7b5'}[wv.kind] }}\"/>\n{% endif %}\n{% endfor %}\n{% endif %}\n{% endfor %}\n{#- entries -#}\n{% for e in F.l %}\n{% set y = e.y %}\n{% if e.t == 'hdr' %}\n{% set hf = 40 if e.big else 25 %}\n<text x=\"14\" y=\"{{ y + (44 if e.big else 28) }}\" font-size=\"{{ hf }}\" fill=\"#fff\">{{ e.label }} <tspan font-size=\"{{ (hf * 0.48) | round(0) }}\" fill=\"#8fa3b5\">{{ e.dd }}</tspan></text>\n{% if e.lo is not none %}<text x=\"{{ W - 14 }}\" y=\"{{ y + (44 if e.big else 28) }}\" font-size=\"{{ 30 if e.big else 20 }}\" text-anchor=\"end\" fill=\"#9ab\">{{ (e.lo | round(0) | int) ~ '°' if (e.lo | round(0)) == (e.hi | round(0)) else (e.lo | round(0) | int) ~ '–' ~ (e.hi | round(0) | int) ~ '°' }}</text>{% endif %}\n{% for ln in e.cll %}\n<text x=\"14\" y=\"{{ y + (58 if e.big else 40) + (loop.index0 + 0.85) * e.cfs * 1.25 }}\" font-size=\"{{ e.cfs }}\" fill=\"#e8d9a8\">{{ ln | e }}</text>\n{% endfor %}\n{% elif e.t == 'chip' %}\n{% set f = 17 if e.big else 15 %}\n<rect x=\"12\" y=\"{{ y + 2 }}\" width=\"{{ W - 24 }}\" height=\"{{ e.h - 5 }}\" rx=\"8\" fill=\"{{ bgc[e.kind] | default('#3a3a3a') }}\"/>\n<text x=\"24\" y=\"{{ y + e.h / 2 + f * 0.33 }}\" font-size=\"{{ f }}\" fill=\"{{ fgc[e.kind] | default('#fff') }}\">{{ e.text | truncate(((W - 48) / (f * 0.54)) | int, true, '…', 0) | e }}</text>\n{% elif e.t == 'more' %}\n<text x=\"{{ W - 16 }}\" y=\"{{ y + 12 }}\" font-size=\"13\" text-anchor=\"end\" fill=\"#999\">+{{ e.n }}</text>\n{% elif e.t == 'next' %}\n{% set fh = [[30, AV / ([e.name | length, 1] | max * 0.57)] | min, 20] | max | round(0) %}\n<rect x=\"6\" y=\"{{ y + 3 }}\" width=\"{{ W - 12 }}\" height=\"{{ e.h - 6 }}\" rx=\"12\" fill=\"#2b333c\"/>\n<text x=\"{{ TX }}\" y=\"{{ y + 32 }}\" font-size=\"17\" text-anchor=\"end\" fill=\"#f0b429\">{{ e.k }}</text>\n<circle cx=\"{{ DX }}\" cy=\"{{ y + e.h / 2 }}\" r=\"9\" fill=\"{{ e.col }}\" stroke=\"#2b333c\" stroke-width=\"3\"/>\n<text x=\"{{ NXo }}\" y=\"{{ y + 36 }}\" font-size=\"{{ fh }}\" fill=\"#fff\">{{ e.name | truncate((AV / (fh * 0.52)) | int, true, '…', 0) | e }}</text>\n<text x=\"{{ NXo + 1 }}\" y=\"{{ y + 58 }}\" font-size=\"16\" fill=\"#9aa\">{{ 'nu' if e.mins <= 0 else ('om ' ~ ((e.mins // 60) ~ ' t ' if e.mins >= 60 else '') ~ (e.mins % 60) ~ ' min') }}</text>\n{% elif e.t in ['item', 'past'] %}\n{% set past = e.t == 'past' %}\n<g opacity=\"{{ 0.35 if past else 1 }}\">\n<text x=\"{{ TX }}\" y=\"{{ y + e.h / 2 + 5 }}\" font-size=\"{{ 14 if past else 16 }}\" text-anchor=\"end\" fill=\"#aaa\">{{ e.k }}</text>\n<circle cx=\"{{ DX }}\" cy=\"{{ y + e.h / 2 }}\" r=\"{{ 5 if past else 7 }}\" fill=\"{{ e.col }}\" stroke=\"#1b1b1b\" stroke-width=\"2\"/>\n{% if e.ls | length > 1 %}\n{% for ln in e.ls %}\n<text x=\"{{ NXo }}\" y=\"{{ y + e.h / 2 + (loop.index0 - 0.5) * (e.fz - 2) * 1.15 + (e.fz - 2) * 0.36 }}\" font-size=\"{{ e.fz - 2 }}\" fill=\"#fff\">{{ ln | e }}</text>\n{% endfor %}\n{% else %}\n<text x=\"{{ NXo }}\" y=\"{{ y + e.h / 2 + e.fz * 0.36 }}\" font-size=\"{{ e.fz }}\" fill=\"#fff\">{{ e.name | e }}</text>\n{% endif %}\n</g>\n{% elif e.t == 'none' %}\n<text x=\"{{ NXo }}\" y=\"{{ y + 20 }}\" font-size=\"17\" fill=\"#777\">Ingen aftaler</text>\n{% elif e.t == 'wxs' %}\n{% for ln in e.lines %}\n<text x=\"14\" y=\"{{ y + (loop.index0 + 1) * e.fs * 1.3 - 2 }}\" font-size=\"{{ e.fs }}\" fill=\"#a9c7e8\">{{ ln | e }}</text>\n{% endfor %}\n{% elif e.t == 'wx' %}\n<text x=\"{{ NXo }}\" y=\"{{ y + e.h * 0.72 }}\" font-size=\"{{ 18 if e.big else 15 }}\" fill=\"{{ wxc[e.kind] }}\">{{ e.text | e }}</text>\n{% elif e.t == 'end' and e.di == 0 and skip == 0 %}\n{% set tnow = state_attr('weather.openweathermap', 'temperature') %}\n{% if tnow is not none %}<text x=\"{{ W - 16 }}\" y=\"{{ y + 34 }}\" font-size=\"32\" text-anchor=\"end\" fill=\"#fff\">{{ tnow | float(0) | round(0) | int }}° <tspan font-size=\"15\" fill=\"#8fa3b5\">nu</tspan></text>{% endif %}\n{% endif %}\n{% endfor %}\n{% if F.over > 0 %}\n<text x=\"{{ W - 14 }}\" y=\"{{ H - 6 }}\" font-size=\"14\" text-anchor=\"end\" fill=\"#999\">+{{ F.over }} mere</text>\n{% endif %}\n<text x=\"6\" y=\"{{ H - 2 }}\" font-size=\"9\" fill=\"#444\">{{ VERSION }}</text>\n</svg>\n{% endset %}\n<img width=\"100%\" src=\"data:image/svg+xml;base64,{{ svg | base64_encode }}\">\n{% else %}\nOverblikket er ikke klar endnu.\n{% endif %}\n",
+          "grid_options": {
+            "columns": "full"
+          },
+          "type": "markdown"
+        }
+      ],
+      "type": "grid"
+    },
+    {
+      "cards": [
+        {
+          "card_mod": {
+            "style": {
+              "": "ha-card { border-left: 3px solid #388e3c; }",
+              ".card-header": "color: #388e3c;",
+              "ha-markdown$": "p { font-size: 16px; line-height: 1.5; margin: 0; } p strong:first-child { color: #9ccc65; } p strong:not(:first-child) { color: #388e3c; } ul { margin: 4px 0 0 0; padding-left: 18px; } li { font-size: 15px; line-height: 1.5; }"
+            }
+          },
+          "content": "**Tilbudsret ide:** **{{ states('sensor.madplan_forslag') }}**\n{% set lines = (state_attr('sensor.indkob_senest_tilfojet', 'entries') | default('', true)).split('\\n') %} {% set ns = namespace(items=[]) %} {% for line in lines %}{% if line | length > 26 and line[4] == '-' and line[7] == '-' and '] ' in line %}{% set ts = line[0:19] %}{% set summary = line.split('] ', 1)[1] %}{% set ns.items = ns.items + [{'ts': ts, 'name': summary}] %}{% endif %}{% endfor %} **Senest tilføjet:**\n{% if ns.items %}{% set n = namespace(parts=[]) %}{% for it in ns.items[-3:] | reverse %}{% set n.parts = n.parts + ['- **' ~ it.name ~ '**'] %}{% endfor %}{{ n.parts | join('\\n') }}{% else %}_Ingen varer tilføjet endnu._{% endif %}",
+          "tap_action": {
+            "action": "navigate",
+            "navigation_path": "/indkob-dashboard/madplan"
+          },
+          "title": "🛒 Indkøbslisten",
+          "type": "markdown"
+        },
+        {
+          "camera_image": "camera.latest_detection",
+          "elements": [
+            {
+              "card_mod": {
+                "style": {
+                  "": "ha-card { background: none; box-shadow: none; padding: 2px 8px; }",
+                  "ha-markdown$": "p { font-size: 16px; font-weight: bold; line-height: 1.4; margin: 0; text-align: center; text-shadow: 1px 1px 2px rgba(0,0,0,0.9); } p strong:first-child { color: #9ccc65; } p strong:not(:first-child) { color: #388e3c; }"
+                }
+              },
+              "content": "{% set p = states('input_text.seneste_detektion').split(' · ') %}**{{ p[0] }}**{% if p|length > 1 %} · {{ p[1] }} · **{{ p[2] }}**{% endif %}",
+              "style": {
+                "left": "50%",
+                "top": "93%",
+                "width": "100%"
+              },
+              "type": "custom:hui-markdown-card"
+            }
+          ],
+          "type": "picture-elements"
+        },
+        {
+          "entity": "sensor.affalddk_sejlflodvej_50_naeste_afhentning",
+          "icon": "{% if state_attr('sensor.affalddk_sejlflodvej_50_naeste_afhentning', 'name') == 'Restaffald' %}mdi:trash-can{% else %}mdi:recycle{% endif %}",
+          "icon_color": "{% if is_state('input_boolean.affald_reminder_acknowledge', 'off') and states('sensor.affalddk_sejlflodvej_50_naeste_afhentning') | int(99) <= 1 %}{% if is_state('input_boolean.affald_blink', 'on') %}red{% else %}blue{% endif %}{% elif states('sensor.affalddk_sejlflodvej_50_naeste_afhentning') | int(99) <= 3 %}orange{% else %}green{% endif %}",
+          "primary": "{{ state_attr('sensor.affalddk_sejlflodvej_50_naeste_afhentning', 'name') }}",
+          "secondary": "{{ states('sensor.affalddk_sejlflodvej_50_naeste_afhentning') }} dage",
+          "tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_on",
+            "target": {
+              "entity_id": "input_boolean.affald_reminder_acknowledge"
+            }
+          },
+          "type": "custom:mushroom-template-card"
+        },
+        {
+          "card": {
+            "entity": "input_boolean.skybrud_alert",
+            "icon": "mdi:weather-pouring",
+            "icon_color": "red",
+            "primary": "Skybrud varsel",
+            "secondary": "{{ states('input_text.skybrud_alert_summary') }}",
+            "tap_action": {
+              "action": "call-service",
+              "service": "input_boolean.turn_off",
+              "target": {
+                "entity_id": "input_boolean.skybrud_alert"
+              }
+            },
+            "type": "custom:mushroom-template-card"
+          },
+          "conditions": [
+            {
+              "entity": "input_boolean.skybrud_alert",
+              "state": "on"
+            }
+          ],
+          "type": "conditional"
+        },
+        {
+          "card": {
+            "entity": "input_boolean.storm_alert",
+            "icon": "mdi:weather-windy",
+            "icon_color": "orange",
+            "primary": "Storm varsel",
+            "secondary": "{{ states('input_text.storm_alert_summary') }}",
+            "tap_action": {
+              "action": "call-service",
+              "service": "input_boolean.turn_off",
+              "target": {
+                "entity_id": "input_boolean.storm_alert"
+              }
+            },
+            "type": "custom:mushroom-template-card"
+          },
+          "conditions": [
+            {
+              "entity": "input_boolean.storm_alert",
+              "state": "on"
+            }
+          ],
+          "type": "conditional"
+        },
+        {
+          "card": {
+            "entity": "input_boolean.snestorm_alert",
+            "icon": "mdi:weather-snowy-heavy",
+            "icon_color": "light-blue",
+            "primary": "Snestorm varsel",
+            "secondary": "{{ states('input_text.snestorm_alert_summary') }}",
+            "tap_action": {
+              "action": "call-service",
+              "service": "input_boolean.turn_off",
+              "target": {
+                "entity_id": "input_boolean.snestorm_alert"
+              }
+            },
+            "type": "custom:mushroom-template-card"
+          },
+          "conditions": [
+            {
+              "entity": "input_boolean.snestorm_alert",
+              "state": "on"
+            }
+          ],
+          "type": "conditional"
+        }
+      ],
+      "type": "grid"
+    },
+    {
+      "cards": [
+        {
+          "cards": [
+            {
+              "entity": "sensor.klarup_skole_william",
+              "icon": "mdi:school",
+              "icon_color": "{% if is_state('sensor.klarup_skole_william', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+              "primary": "William{% if states('sensor.klarup_skole_william') not in ['unknown', 'unavailable'] %} - {{ states('sensor.klarup_skole_william') }}{% endif %}",
+              "secondary": "",
+              "type": "custom:mushroom-template-card"
+            },
+            {
+              "content": "{% if (states('input_text.aula_summary_william') | trim) != '' %}{{ states('input_text.aula_summary_william') }}{% endif %}",
+              "tap_action": {
+                "action": "call-service",
+                "data": {
+                  "value": ""
+                },
+                "service": "input_text.set_value",
+                "target": {
+                  "entity_id": "input_text.aula_summary_william"
+                }
+              },
+              "type": "markdown"
+            }
+          ],
+          "type": "vertical-stack"
+        },
+        {
+          "cards": [
+            {
+              "entity": "sensor.daginstitutionen_hellebaelle_valde",
+              "icon": "mdi:toy-brick",
+              "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_valde', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+              "primary": "Valde{% if states('sensor.daginstitutionen_hellebaelle_valde') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% endif %}",
+              "secondary": "{% if state_attr('sensor.aula_madplan', 'today_meal') %}{{ state_attr('sensor.aula_madplan', 'today_meal') }}{% endif %}",
+              "type": "custom:mushroom-template-card"
+            },
+            {
+              "content": "{% if (states('input_text.aula_summary_valde') | trim) != '' %}{{ states('input_text.aula_summary_valde') }}{% endif %}",
+              "tap_action": {
+                "action": "call-service",
+                "data": {
+                  "value": ""
+                },
+                "service": "input_text.set_value",
+                "target": {
+                  "entity_id": "input_text.aula_summary_valde"
+                }
+              },
+              "type": "markdown"
+            }
+          ],
+          "type": "vertical-stack"
+        },
+        {
+          "cards": [
+            {
+              "entity": "sensor.daginstitutionen_hellebaelle_lilli",
+              "icon": "mdi:toy-brick",
+              "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_lilli', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+              "primary": "Lilli{% if states('sensor.daginstitutionen_hellebaelle_lilli') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% endif %}",
+              "secondary": "{% if state_attr('sensor.aula_madplan', 'today_meal') %}{{ state_attr('sensor.aula_madplan', 'today_meal') }}{% endif %}",
+              "type": "custom:mushroom-template-card"
+            },
+            {
+              "content": "{% if (states('input_text.aula_summary_lilli') | trim) != '' %}{{ states('input_text.aula_summary_lilli') }}{% endif %}",
+              "tap_action": {
+                "action": "call-service",
+                "data": {
+                  "value": ""
+                },
+                "service": "input_text.set_value",
+                "target": {
+                  "entity_id": "input_text.aula_summary_lilli"
+                }
+              },
+              "type": "markdown"
+            }
+          ],
+          "type": "vertical-stack"
+        }
+      ],
+      "type": "grid"
+    }
+  ],
+  "title": "Væg",
+  "type": "sections"
+}
