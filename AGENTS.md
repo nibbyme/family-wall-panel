@@ -57,7 +57,7 @@ Everything else: just do it.
    existing themes). After the config check (step 3), call `frontend.reload_themes` (no restart).
 3. Run the config check. If it fails: read the error, fix our file, re-run. Up to 2 attempts.
    If still failing: restore the backup, reload, and report the exact error.
-4. Reload templates, scripts and automations. Wait 60 seconds.
+4. Reload templates, scripts, automations and input_text (`input_text.reload`). Wait 60 seconds.
 5. Check the data sensors (print the first items of each, in your report only if something is empty):
    - `sensor.family_day_hourly` attribute `hourly` (about 48 items)
    - `sensor.family_day_daily` attribute `daily` (about 6 items)
@@ -75,9 +75,11 @@ Everything else: just do it.
    (DEV `Væg`/wall: ONLY section 1, the day card, is replaced. Sections 2 and 3 are the user's: they are synced from the
    production export `dashboards/overview-production-wall-view.json` only when that file changed since the last sync
    (tracked in `debug/wall_base.sha`, commit it); otherwise they are left exactly as the user arranged them on DEV.
-   `--fix-aula`: the Aula column used Markdown cards with tap_action, which HA ignores (Markdown cards cannot be tapped).
-   While that broken pattern is present, the section is replaced by `dashboards/aula-section.json`: one tappable
-   Mushroom card per child (status + message, blue badge when unread, tap asks for confirmation and clears the message).
+   `--fix-aula`: replaces the Aula column (its Markdown cards could not be tapped) with `dashboards/aula-section.json`:
+   per child a Mushroom card (status + message, blue badge while unread, "Læst af <navn> kl. hh:mm" after reading) and,
+   while a message is unread, two buttons "✓ Michael" / "✓ Kristina" calling `script.aula_mark_read`
+   (from `packages/family_aula_read.yaml`, which also adds `input_text.aula_read_*`). Applied only while the column
+   lacks those buttons.
    Once fixed it is left alone. Never use `--wall-from tomorrow` again. 3 columns, view theme `family-wall` = 8px gaps, day card without padding.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with

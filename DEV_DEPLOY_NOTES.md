@@ -197,3 +197,11 @@
   "Markér <barn>s Aula-besked som læst?" then `input_text.set_value` = "". Hold: more-info.
 - Applied by `--fix-aula` only while the broken Markdown pattern exists, so later manual edits are kept.
 - Not built: tracking WHICH parent read it (the wall tablet has one shared login). Clearing counts as read by either.
+
+## 2026-12-09 Claude (who read the Aula message)
+- New `packages/family_aula_read.yaml`: `input_text.aula_read_{william,valde,lilli}`, `script.aula_mark_read`
+  (fields kid, who: records "who|timestamp", then clears the message) and an automation that resets the read line
+  when a new message arrives.
+- `dashboards/aula-section.json` v2: under each unread message two chips "✓ Michael" / "✓ Kristina". After tapping,
+  the card shows "Læst af Kristina kl. 14:02" (or "7/12 kl. 08:15" if not today). Hold on the card: more-info.
+- `--fix-aula` upgrades the DEV Aula column once (also over the earlier confirm-tap version), then leaves it alone.

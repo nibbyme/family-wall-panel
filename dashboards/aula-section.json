@@ -2,85 +2,202 @@
  "type": "grid",
  "cards": [
   {
-   "type": "custom:mushroom-template-card",
-   "entity": "sensor.klarup_skole_william",
-   "icon": "mdi:school",
-   "icon_color": "{% if is_state('sensor.klarup_skole_william', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
-   "primary": "William{% if states('sensor.klarup_skole_william') not in ['unknown', 'unavailable'] %} - {{ states('sensor.klarup_skole_william') }}{% endif %}",
-   "secondary": "{{ states('input_text.aula_summary_william') | trim if states('input_text.aula_summary_william') not in ['unknown', 'unavailable'] else '' }}",
-   "multiline_secondary": true,
-   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_william') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
-   "badge_color": "blue",
-   "tap_action": {
-    "action": "call-service",
-    "service": "input_text.set_value",
-    "target": {
-     "entity_id": "input_text.aula_summary_william"
+   "type": "vertical-stack",
+   "cards": [
+    {
+     "type": "custom:mushroom-template-card",
+     "entity": "sensor.klarup_skole_william",
+     "icon": "mdi:school",
+     "icon_color": "{% if is_state('sensor.klarup_skole_william', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+     "primary": "William{% if states('sensor.klarup_skole_william') not in ['unknown', 'unavailable'] %} - {{ states('sensor.klarup_skole_william') }}{% endif %}",
+     "secondary": "{% set m = states('input_text.aula_summary_william') | trim %}{% set r = states('input_text.aula_read_william') %}{% if m not in ['', 'unknown', 'unavailable'] %}{{ m }}{% elif '|' in r %}{% set t = as_datetime(r.split('|')[1]) | as_local %}Læst af {{ r.split('|')[0] }} {{ ('kl. ' ~ t.strftime('%H:%M')) if t.date() == now().date() else (t.day ~ '/' ~ t.month ~ ' kl. ' ~ t.strftime('%H:%M')) }}{% endif %}",
+     "multiline_secondary": true,
+     "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_william') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+     "badge_color": "blue",
+     "tap_action": {
+      "action": "none"
+     },
+     "hold_action": {
+      "action": "more-info"
+     }
     },
-    "data": {
-     "value": ""
-    },
-    "confirmation": {
-     "text": "Markér Williams Aula-besked som læst?"
+    {
+     "type": "conditional",
+     "conditions": [
+      {
+       "condition": "state",
+       "entity": "input_text.aula_summary_william",
+       "state_not": ""
+      }
+     ],
+     "card": {
+      "type": "custom:mushroom-chips-card",
+      "alignment": "end",
+      "chips": [
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "blue",
+        "content": "Michael",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "william",
+          "who": "Michael"
+         }
+        }
+       },
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "purple",
+        "content": "Kristina",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "william",
+          "who": "Kristina"
+         }
+        }
+       }
+      ]
+     }
     }
-   },
-   "hold_action": {
-    "action": "more-info"
-   }
+   ]
   },
   {
-   "type": "custom:mushroom-template-card",
-   "entity": "sensor.daginstitutionen_hellebaelle_valde",
-   "icon": "mdi:toy-brick",
-   "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_valde', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
-   "primary": "Valde{% if states('sensor.daginstitutionen_hellebaelle_valde') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% endif %}",
-   "secondary": "{{ states('input_text.aula_summary_valde') | trim if states('input_text.aula_summary_valde') not in ['unknown', 'unavailable'] else '' }}",
-   "multiline_secondary": true,
-   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_valde') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
-   "badge_color": "blue",
-   "tap_action": {
-    "action": "call-service",
-    "service": "input_text.set_value",
-    "target": {
-     "entity_id": "input_text.aula_summary_valde"
+   "type": "vertical-stack",
+   "cards": [
+    {
+     "type": "custom:mushroom-template-card",
+     "entity": "sensor.daginstitutionen_hellebaelle_valde",
+     "icon": "mdi:toy-brick",
+     "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_valde', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+     "primary": "Valde{% if states('sensor.daginstitutionen_hellebaelle_valde') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% endif %}",
+     "secondary": "{% set m = states('input_text.aula_summary_valde') | trim %}{% set r = states('input_text.aula_read_valde') %}{% if m not in ['', 'unknown', 'unavailable'] %}{{ m }}{% elif '|' in r %}{% set t = as_datetime(r.split('|')[1]) | as_local %}Læst af {{ r.split('|')[0] }} {{ ('kl. ' ~ t.strftime('%H:%M')) if t.date() == now().date() else (t.day ~ '/' ~ t.month ~ ' kl. ' ~ t.strftime('%H:%M')) }}{% endif %}",
+     "multiline_secondary": true,
+     "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_valde') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+     "badge_color": "blue",
+     "tap_action": {
+      "action": "none"
+     },
+     "hold_action": {
+      "action": "more-info"
+     }
     },
-    "data": {
-     "value": ""
-    },
-    "confirmation": {
-     "text": "Markér Valdes Aula-besked som læst?"
+    {
+     "type": "conditional",
+     "conditions": [
+      {
+       "condition": "state",
+       "entity": "input_text.aula_summary_valde",
+       "state_not": ""
+      }
+     ],
+     "card": {
+      "type": "custom:mushroom-chips-card",
+      "alignment": "end",
+      "chips": [
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "blue",
+        "content": "Michael",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "valde",
+          "who": "Michael"
+         }
+        }
+       },
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "purple",
+        "content": "Kristina",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "valde",
+          "who": "Kristina"
+         }
+        }
+       }
+      ]
+     }
     }
-   },
-   "hold_action": {
-    "action": "more-info"
-   }
+   ]
   },
   {
-   "type": "custom:mushroom-template-card",
-   "entity": "sensor.daginstitutionen_hellebaelle_lilli",
-   "icon": "mdi:toy-brick",
-   "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_lilli', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
-   "primary": "Lilli{% if states('sensor.daginstitutionen_hellebaelle_lilli') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% endif %}",
-   "secondary": "{{ states('input_text.aula_summary_lilli') | trim if states('input_text.aula_summary_lilli') not in ['unknown', 'unavailable'] else '' }}",
-   "multiline_secondary": true,
-   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_lilli') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
-   "badge_color": "blue",
-   "tap_action": {
-    "action": "call-service",
-    "service": "input_text.set_value",
-    "target": {
-     "entity_id": "input_text.aula_summary_lilli"
+   "type": "vertical-stack",
+   "cards": [
+    {
+     "type": "custom:mushroom-template-card",
+     "entity": "sensor.daginstitutionen_hellebaelle_lilli",
+     "icon": "mdi:toy-brick",
+     "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_lilli', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+     "primary": "Lilli{% if states('sensor.daginstitutionen_hellebaelle_lilli') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% endif %}",
+     "secondary": "{% set m = states('input_text.aula_summary_lilli') | trim %}{% set r = states('input_text.aula_read_lilli') %}{% if m not in ['', 'unknown', 'unavailable'] %}{{ m }}{% elif '|' in r %}{% set t = as_datetime(r.split('|')[1]) | as_local %}Læst af {{ r.split('|')[0] }} {{ ('kl. ' ~ t.strftime('%H:%M')) if t.date() == now().date() else (t.day ~ '/' ~ t.month ~ ' kl. ' ~ t.strftime('%H:%M')) }}{% endif %}",
+     "multiline_secondary": true,
+     "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_lilli') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+     "badge_color": "blue",
+     "tap_action": {
+      "action": "none"
+     },
+     "hold_action": {
+      "action": "more-info"
+     }
     },
-    "data": {
-     "value": ""
-    },
-    "confirmation": {
-     "text": "Markér Lillis Aula-besked som læst?"
+    {
+     "type": "conditional",
+     "conditions": [
+      {
+       "condition": "state",
+       "entity": "input_text.aula_summary_lilli",
+       "state_not": ""
+      }
+     ],
+     "card": {
+      "type": "custom:mushroom-chips-card",
+      "alignment": "end",
+      "chips": [
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "blue",
+        "content": "Michael",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "lilli",
+          "who": "Michael"
+         }
+        }
+       },
+       {
+        "type": "template",
+        "icon": "mdi:check",
+        "icon_color": "purple",
+        "content": "Kristina",
+        "tap_action": {
+         "action": "call-service",
+         "service": "script.aula_mark_read",
+         "data": {
+          "kid": "lilli",
+          "who": "Kristina"
+         }
+        }
+       }
+      ]
+     }
     }
-   },
-   "hold_action": {
-    "action": "more-info"
-   }
+   ]
   }
  ]
 }

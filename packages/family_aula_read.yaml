@@ -1,0 +1,57 @@
+# /homeassistant/packages/family_aula_read.yaml
+# "Who read the Aula message": buttons on the wall call script.aula_mark_read, which records the reader and time,
+# then clears the message. A new message resets the "read by" line.
+
+input_text:
+  aula_read_william:
+    name: Aula læst af (William)
+    max: 100
+  aula_read_valde:
+    name: Aula læst af (Valde)
+    max: 100
+  aula_read_lilli:
+    name: Aula læst af (Lilli)
+    max: 100
+
+script:
+  aula_mark_read:
+    alias: Aula mark read
+    mode: queued
+    fields:
+      kid:
+        description: william, valde or lilli
+        example: william
+      who:
+        description: Who read it
+        example: Kristina
+    sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.aula_read_{{ kid }}"
+        data:
+          value: "{{ who }}|{{ now().isoformat() }}"
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.aula_summary_{{ kid }}"
+        data:
+          value: ""
+
+automation:
+  - id: aula_read_reset_on_new_message
+    alias: Aula read reset on new message
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_text.aula_summary_william
+          - input_text.aula_summary_valde
+          - input_text.aula_summary_lilli
+    conditions:
+      - condition: template
+        value_template: "{{ (trigger.to_state.state | trim) not in ['', 'unknown', 'unavailable'] }}"
+    actions:
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.aula_read_{{ trigger.entity_id.split('_')[-1] }}"
+        data:
+          value: ""
