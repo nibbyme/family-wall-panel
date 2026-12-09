@@ -1,7 +1,6 @@
-# Old AI briefing card (`sensor.family_overview`) — search result 2026-12-08 (07:48 UTC run)
+# Old card search (2026-12-09 loop)
 
-Searched dev-dashboard (hab dashboard get) after deploys.
+Searched `/homeassistant/.storage/lovelace*` for `family_overview`:
+- No matches found.
 
-Result: **no `family_overview` references found in dev-dashboard.**
-Checked views: Trash, Aula, Pool, Google, Security, Shopping, overview2, try2, tomorrow, today, row, flow, wall.
-`overview2` remains empty. No other dashboard touched. `tomorrow` untouched.
+Action: none (nothing to remove; nothing in dev-dashboard).

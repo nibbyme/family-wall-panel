@@ -150,3 +150,11 @@
 - `tools/deploy_today.py`: new `--max-columns`. Applied to DEV `Væg`/wall only. Production stays as is until the user says otherwise.
 - Card height: H=760 in the stack card fits a ~400 px wide column on the 1280x800 tablet with HA's top bar. If the
   bottom is cut off, lower H (e.g. 720); if there is space left, raise it.
+
+## 2026-12-09 (loop)
+
+- Pulled `claude/family-day-overview` (fast-forward to 3864e3c incl. wall deploy max-columns change) before work.
+- Backed up `/homeassistant/packages/family_day.yaml` -> `/homeassistant/packages/family_day.yaml.bak_20261209_152420`, copied repo `packages/family_day.yaml` (sha256 4d5302b8...). Config valid; reloaded template/script/automation (no restart).
+- Data OK: `family_day_hourly` 48, `family_day_daily` 6, `family_day_calendar` 6 events, `family_day_trash` 1, `family_day_model` 5 days (state 2026-12-09 16:25). Ran `script.family_day_husk_generate` (ai_task.openai_ai_task) -> `sensor.family_day_husk` husk=[] (2026-12-09T15:25:52Z). Saved `debug/model.json`, `debug/husk.json`.
+- Deployed verified to dev-dashboard via script: today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2 (`--wall-from tomorrow --max-columns 3`). `tomorrow` left as arranged. Only dev-dashboard touched.
+- Searched `.storage/lovelace*` for `family_overview`: no matches (`debug/old_cards.md`).

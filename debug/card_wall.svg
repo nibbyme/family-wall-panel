@@ -2,10 +2,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 760" width="420" height="760" font-family="sans-serif">
 
 
-<rect x="2" y="2" width="416" height="276.15" rx="14" fill="#1d242c"/>
+<rect x="2" y="2" width="416" height="306.15" rx="14" fill="#1d242c"/>
 
 
-<rect x="64" y="196.15" width="4" height="1" fill="#3a3a3a"/>
+<rect x="64" y="175.15" width="4" height="51.0" fill="#3a3a3a"/>
 
 
 
@@ -15,24 +15,23 @@
 
 
 
+<rect x="2" y="314.15" width="416" height="171.55" rx="14" fill="#1b1b1b"/>
 
 
+<rect x="64" y="431.2" width="4" height="31.0" fill="#3a3a3a"/>
 
 
 
 
 
-<rect x="60" y="207.78636363636363" width="10" height="20" rx="5" fill="#bfe3ff"/>
 
 
 
 
 
 
-<rect x="2" y="284.15" width="416" height="198.55" rx="14" fill="#1b1b1b"/>
 
 
-<rect x="64" y="428.2" width="4" height="31.0" fill="#3a3a3a"/>
 
 
 
@@ -40,42 +39,29 @@
 
 
 
+<rect x="60" y="460.7238095238095" width="10" height="20" rx="5" fill="#bfe3ff"/>
 
 
 
 
 
 
+<rect x="2" y="491.7" width="416" height="152.8" rx="14" fill="#1b1b1b"/>
 
 
+<rect x="64" y="590.0" width="4" height="31.0" fill="#3a3a3a"/>
 
 
 
 
 
-<rect x="60" y="412.2" width="10" height="32.411764705882376" rx="5" fill="#378ADD"/>
 
 
 
 
 
-
-<rect x="2" y="488.7" width="416" height="152.8" rx="14" fill="#1b1b1b"/>
-
-
-<rect x="64" y="587.0" width="4" height="31.0" fill="#3a3a3a"/>
-
-
-
-
-
-
-
-
-
-
-<text x="14" y="50" font-size="40" fill="#fff">I dag <tspan font-size="19" fill="#8fa3b5">8/12</tspan></text>
-<text x="406" y="50" font-size="30" text-anchor="end" fill="#9ab">-1–7°</text>
+<text x="14" y="50" font-size="40" fill="#fff">I dag <tspan font-size="19" fill="#8fa3b5">9/12</tspan></text>
+<text x="406" y="50" font-size="30" text-anchor="end" fill="#9ab">1–5°</text>
 
 <text x="14" y="84.1875" font-size="19" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text>
 
@@ -84,58 +70,15 @@
 
 
 
-<text x="14" y="113.15" font-size="18" fill="#a9c7e8">⛅ Delvist skyet · frost fra 19</text>
+<text x="14" y="113.15" font-size="18" fill="#a9c7e8">☂ Regn</text>
 
 
 
 
 
 
-<rect x="12" y="123.15" width="396" height="26" rx="8" fill="#3f9150"/>
-<text x="24" y="142.26000000000002" font-size="17" fill="#ffffff">Ud i aften: Restaffald</text>
-
-
-
-
-
-
-
-
-<rect x="6" y="163.15" width="408" height="66.0" rx="12" fill="#2b333c"/>
-<text x="54" y="192.15" font-size="17" text-anchor="end" fill="#f0b429">11:00</text>
-<circle cx="66" cy="196.15" r="9" fill="#c58af9" stroke="#2b333c" stroke-width="3"/>
-<text x="82" y="196.15" font-size="20" fill="#fff">Kristina: Telefonsamtale med J…</text>
-<text x="83" y="218.15" font-size="16" fill="#9aa">om 2 t 12 min</text>
-
-
-
-
-
-<text x="404" y="266.15" font-size="32" text-anchor="end" fill="#fff">2° <tspan font-size="15" fill="#8fa3b5">nu</tspan></text>
-
-
-
-
-
-<text x="14" y="316.15" font-size="25" fill="#fff">I morgen <tspan font-size="12" fill="#8fa3b5">9/12</tspan></text>
-<text x="406" y="316.15" font-size="20" text-anchor="end" fill="#9ab">0–6°</text>
-
-<text x="14" y="344.0875" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj, regntøj</text>
-
-
-
-
-
-
-<text x="14" y="369.7" font-size="16" fill="#a9c7e8">☂ Regn 06–13, 7 mm</text>
-
-
-
-
-
-
-<rect x="12" y="379.7" width="396" height="22" rx="8" fill="#2f5d3a"/>
-<text x="24" y="396.15" font-size="15" fill="#a8e0b4">Hentes: Restaffald</text>
+<rect x="12" y="123.15" width="396" height="26" rx="8" fill="#2f5d3a"/>
+<text x="24" y="142.26000000000002" font-size="17" fill="#a8e0b4">Hentes: Restaffald</text>
 
 
 
@@ -144,11 +87,11 @@
 
 
 
-<g opacity="1">
-<text x="54" y="433.2" font-size="16" text-anchor="end" fill="#aaa">10:45</text>
-<circle cx="66" cy="428.2" r="7" fill="#7fd18b" stroke="#1b1b1b" stroke-width="2"/>
+<g opacity="0.35">
+<text x="54" y="180.15" font-size="14" text-anchor="end" fill="#aaa">10:45</text>
+<circle cx="66" cy="175.15" r="5" fill="#7fd18b" stroke="#1b1b1b" stroke-width="2"/>
 
-<text x="82" y="435.03999999999996" font-size="19" fill="#fff">Valde: Øjenlæge</text>
+<text x="82" y="181.27" font-size="17" fill="#fff">Valde: Øjenlæge</text>
 
 </g>
 
@@ -156,30 +99,33 @@
 
 
 
-<g opacity="1">
-<text x="54" y="464.2" font-size="16" text-anchor="end" fill="#aaa">15:00</text>
-<circle cx="66" cy="459.2" r="7" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="2"/>
-
-<text x="82" y="466.03999999999996" font-size="19" fill="#fff">Michael: CPH</text>
-
-</g>
+<rect x="6" y="193.15" width="408" height="66.0" rx="12" fill="#2b333c"/>
+<text x="54" y="222.15" font-size="17" text-anchor="end" fill="#f0b429">15:00</text>
+<circle cx="66" cy="226.15" r="9" fill="#5fb3f9" stroke="#2b333c" stroke-width="3"/>
+<text x="82" y="226.15" font-size="30" fill="#fff">Michael: CPH</text>
+<text x="83" y="248.15" font-size="16" fill="#9aa">nu</text>
 
 
 
 
 
-
-
-
-<text x="14" y="520.7" font-size="25" fill="#fff">Torsdag <tspan font-size="12" fill="#8fa3b5">10/12</tspan></text>
-<text x="406" y="520.7" font-size="20" text-anchor="end" fill="#9ab">-1–5°</text>
+<text x="404" y="296.15" font-size="32" text-anchor="end" fill="#fff">4° <tspan font-size="15" fill="#8fa3b5">nu</tspan></text>
 
 
 
 
 
+<text x="14" y="346.15" font-size="25" fill="#fff">I morgen <tspan font-size="12" fill="#8fa3b5">10/12</tspan></text>
+<text x="406" y="346.15" font-size="20" text-anchor="end" fill="#9ab">-1–5°</text>
 
-<text x="14" y="555.5" font-size="16" fill="#a9c7e8">☁ Overskyet · vind til 14 m/s · frost</text>
+<text x="14" y="374.0875" font-size="15" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text>
+
+
+
+
+
+
+<text x="14" y="399.7" font-size="16" fill="#a9c7e8">⛅ Delvist skyet · frost fra 17</text>
 
 
 
@@ -190,10 +136,10 @@
 
 
 <g opacity="1">
-<text x="54" y="592.0" font-size="16" text-anchor="end" fill="#aaa">07:00</text>
-<circle cx="66" cy="587.0" r="7" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="2"/>
+<text x="54" y="436.2" font-size="16" text-anchor="end" fill="#aaa">07:00</text>
+<circle cx="66" cy="431.2" r="7" fill="#5fb3f9" stroke="#1b1b1b" stroke-width="2"/>
 
-<text x="82" y="593.84" font-size="19" fill="#fff">Michael: CPH</text>
+<text x="82" y="438.03999999999996" font-size="19" fill="#fff">Michael: CPH</text>
 
 </g>
 
@@ -202,10 +148,10 @@
 
 
 <g opacity="1">
-<text x="54" y="623.0" font-size="16" text-anchor="end" fill="#aaa">17:30</text>
-<circle cx="66" cy="618.0" r="7" fill="#f0a35e" stroke="#1b1b1b" stroke-width="2"/>
+<text x="54" y="467.2" font-size="16" text-anchor="end" fill="#aaa">17:30</text>
+<circle cx="66" cy="462.2" r="7" fill="#f0a35e" stroke="#1b1b1b" stroke-width="2"/>
 
-<text x="82" y="624.84" font-size="19" fill="#fff">William: Spejder</text>
+<text x="82" y="469.03999999999996" font-size="19" fill="#fff">William: Spejder</text>
 
 </g>
 
@@ -214,7 +160,50 @@
 
 
 
-<text x="406" y="754" font-size="14" text-anchor="end" fill="#999">+2 mere</text>
+
+
+<text x="14" y="523.7" font-size="25" fill="#fff">Fredag <tspan font-size="12" fill="#8fa3b5">11/12</tspan></text>
+<text x="406" y="523.7" font-size="20" text-anchor="end" fill="#9ab">-1–2°</text>
+
+
+
+
+
+
+<text x="14" y="558.5" font-size="16" fill="#a9c7e8">⛅ Delvist skyet · frost</text>
+
+
+
+
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="595.0" font-size="16" text-anchor="end" fill="#aaa">13:20</text>
+<circle cx="66" cy="590.0" r="7" fill="#c58af9" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="596.84" font-size="19" fill="#fff">Kristina: Opringning fra BUA</text>
+
+</g>
+
+
+
+
+
+<g opacity="1">
+<text x="54" y="626.0" font-size="16" text-anchor="end" fill="#aaa">14:30</text>
+<circle cx="66" cy="621.0" r="7" fill="#bbbbbb" stroke="#1b1b1b" stroke-width="2"/>
+
+<text x="82" y="627.84" font-size="19" fill="#fff">Lucia 2026</text>
+
+</g>
+
+
+
+
+
 
 <text x="6" y="758" font-size="9" fill="#444">stack-v2</text>
 </svg>
