@@ -1,4 +1,17 @@
 {
-  "state": "2026-12-09T15:25:52+00:00",
-  "husk": []
+  "entity_id": "sensor.family_day_husk",
+  "state": "2026-12-09T20:47:24+00:00",
+  "attributes": {
+    "husk": [],
+    "device_class": "timestamp",
+    "friendly_name": "Family day husk"
+  },
+  "last_changed": "2026-12-09T20:47:24.314759+00:00",
+  "last_reported": "2026-12-09T20:47:24.314759+00:00",
+  "last_updated": "2026-12-09T20:47:24.314759+00:00",
+  "context": {
+    "id": "01M9E8Z3C1ZTC4NH6YB0XBPBZ2",
+    "parent_id": null,
+    "user_id": "364eea4be75845cfb3894ad80da69653"
+  }
 }

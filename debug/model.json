@@ -1,12 +1,340 @@
 {
-  "state": "2026-12-09 16:25",
-  "days_count": 5,
-  "days": [
-    "2026-12-09 Onsdag (I dag)",
-    "2026-12-10 Torsdag (I morgen)",
-    "2026-12-11 Fredag",
-    "2026-12-12 Lørdag",
-    "2026-12-13 Søndag"
-  ],
-  "note": "full attributes verified via get_states 2026-12-09T15:25Z; hourly=48 daily=6 calendar=6 trash=1"
+  "entity_id": "sensor.family_day_model",
+  "state": "2026-12-09 21:47",
+  "attributes": {
+    "days": [
+      {
+        "i": 0,
+        "date": "2026-12-09",
+        "label": "I dag",
+        "dn": "Onsdag",
+        "dd": "9/12",
+        "lo": 0.8,
+        "hi": 4.9,
+        "rain": 10.9,
+        "wmax": 5.0,
+        "gmax": 8.8,
+        "cond": "Regn",
+        "clothing": "Varm jakke, hue, handsker, foret fodtøj, regntøj",
+        "hourly": false,
+        "rows": [
+          {
+            "h": 21,
+            "temp": 4.6,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 3.3,
+            "gust": 5.6
+          },
+          {
+            "h": 22,
+            "temp": 4.7,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 3.9,
+            "gust": 6.7
+          }
+        ],
+        "spans": [],
+        "chips": [
+          {
+            "kind": "trash",
+            "text": "Hentes: Restaffald"
+          },
+          {
+            "kind": "rain",
+            "text": "Regn 10.9 mm"
+          }
+        ],
+        "events": [
+          {
+            "k": "10:45",
+            "hf": 10.75,
+            "ehf": 11.0,
+            "title": "V: Øjenlæge"
+          },
+          {
+            "k": "15:00",
+            "hf": 15.0,
+            "ehf": 22,
+            "title": "M: CPH"
+          }
+        ]
+      },
+      {
+        "i": 1,
+        "date": "2026-12-10",
+        "label": "I morgen",
+        "dn": "Torsdag",
+        "dd": "10/12",
+        "lo": -0.6,
+        "hi": 4.8,
+        "rain": 0.0,
+        "wmax": 6.3,
+        "gmax": 11.4,
+        "cond": "Delvist skyet",
+        "clothing": "Varm jakke, hue, handsker, foret fodtøj",
+        "hourly": true,
+        "rows": [
+          {
+            "h": 6,
+            "temp": 3.0,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 6.3,
+            "gust": 11.4
+          },
+          {
+            "h": 7,
+            "temp": 2.5,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 5.1,
+            "gust": 9.2
+          },
+          {
+            "h": 8,
+            "temp": 1.7,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 3.7,
+            "gust": 6.6
+          },
+          {
+            "h": 9,
+            "temp": 0.7,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.7,
+            "gust": 4.6
+          },
+          {
+            "h": 10,
+            "temp": 1.0,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.2,
+            "gust": 3.7
+          },
+          {
+            "h": 11,
+            "temp": 2.0,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.5,
+            "gust": 4.4
+          },
+          {
+            "h": 12,
+            "temp": 2.8,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.9,
+            "gust": 5.2
+          },
+          {
+            "h": 13,
+            "temp": 3.1,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.9,
+            "gust": 5.4
+          },
+          {
+            "h": 14,
+            "temp": 2.8,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.9,
+            "gust": 5.1
+          },
+          {
+            "h": 15,
+            "temp": 1.3,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.4,
+            "gust": 4.0
+          },
+          {
+            "h": 16,
+            "temp": 0.1,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.3,
+            "gust": 3.9
+          },
+          {
+            "h": 17,
+            "temp": -0.2,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.6,
+            "gust": 4.5
+          },
+          {
+            "h": 18,
+            "temp": -0.4,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.8,
+            "gust": 4.8
+          },
+          {
+            "h": 19,
+            "temp": -0.6,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.6,
+            "gust": 4.4
+          },
+          {
+            "h": 20,
+            "temp": -0.6,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 2.8,
+            "gust": 4.8
+          },
+          {
+            "h": 21,
+            "temp": -0.2,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 3.0,
+            "gust": 5.3
+          },
+          {
+            "h": 22,
+            "temp": 0.2,
+            "rain": 0.0,
+            "prob": 0.0,
+            "wind": 3.6,
+            "gust": 6.3
+          }
+        ],
+        "spans": [
+          {
+            "s": 17,
+            "e": 22,
+            "kind": "frost",
+            "text": "Frost fra 17"
+          }
+        ],
+        "chips": [],
+        "events": [
+          {
+            "k": "07:00",
+            "hf": 7.0,
+            "ehf": 19.0,
+            "title": "M: CPH"
+          },
+          {
+            "k": "17:30",
+            "hf": 17.5,
+            "ehf": 19.0,
+            "title": "W: Spejder"
+          }
+        ]
+      },
+      {
+        "i": 2,
+        "date": "2026-12-11",
+        "label": "Fredag",
+        "dn": "Fredag",
+        "dd": "11/12",
+        "lo": -0.9,
+        "hi": 2.5,
+        "rain": 0.0,
+        "wmax": 4.8,
+        "gmax": 8.7,
+        "cond": "Delvist skyet",
+        "clothing": "Overall, hue, vanter, varme støvler",
+        "hourly": false,
+        "rows": [],
+        "spans": [],
+        "chips": [
+          {
+            "kind": "frost",
+            "text": "Frost -1°"
+          }
+        ],
+        "events": [
+          {
+            "k": "13:20",
+            "hf": 13.333333333333334,
+            "ehf": 13.5,
+            "title": "K: Opringning fra BUA"
+          },
+          {
+            "k": "14:30",
+            "hf": 14.5,
+            "ehf": 15.0,
+            "title": "Lucia 2026"
+          }
+        ]
+      },
+      {
+        "i": 3,
+        "date": "2026-12-12",
+        "label": "Lørdag",
+        "dn": "Lørdag",
+        "dd": "12/12",
+        "lo": -3.8,
+        "hi": -0.4,
+        "rain": 0.0,
+        "wmax": 3.0,
+        "gmax": 5.2,
+        "cond": "Klart",
+        "clothing": "Overall, hue, vanter, varme støvler",
+        "hourly": false,
+        "rows": [],
+        "spans": [],
+        "chips": [
+          {
+            "kind": "frost",
+            "text": "Frost -4°"
+          }
+        ],
+        "events": []
+      },
+      {
+        "i": 4,
+        "date": "2026-12-13",
+        "label": "Søndag",
+        "dn": "Søndag",
+        "dd": "13/12",
+        "lo": -2.3,
+        "hi": -0.1,
+        "rain": 4.0,
+        "wmax": 5.3,
+        "gmax": 9.6,
+        "cond": "Sne",
+        "clothing": "Overall, hue, vanter, varme støvler, regntøj",
+        "hourly": false,
+        "rows": [],
+        "spans": [],
+        "chips": [
+          {
+            "kind": "rain",
+            "text": "Regn 4.0 mm"
+          },
+          {
+            "kind": "frost",
+            "text": "Frost -2°"
+          }
+        ],
+        "events": []
+      }
+    ],
+    "friendly_name": "Family day model"
+  },
+  "last_changed": "2026-12-09T20:47:00.446021+00:00",
+  "last_reported": "2026-12-09T20:47:00.446021+00:00",
+  "last_updated": "2026-12-09T20:47:00.446021+00:00",
+  "context": {
+    "id": "01M9E8YETYVXJXEYY2E3ZWZP87",
+    "parent_id": null,
+    "user_id": null
+  }
 }

@@ -165,3 +165,11 @@
   `wall` view via `--theme family-wall`, so other views and dark mode are unchanged.
 - Loop step 2 now copies `themes/*.yaml` and reloads themes (`frontend.reload_themes`, no restart).
 - Production unchanged: the user decides when it moves.
+
+## 2026-12-09 20:42 UTC (OpenCode loop, e1f52d2 gap-fix)
+
+- `e1f52d2` deploy loop (ingen HA-restart). Backups: `/homeassistant/packages/family_day.yaml.bak_20261209_204253`, `/homeassistant/configuration.yaml.bak_20261209_204258`; `themes/family-wall.yaml` kopieret til `/homeassistant/themes/` (ny). `configuration.yaml` fik `frontend: themes: !include_dir_merge_named themes`.
+- Config valid; `frontend.reload_themes` + `template/script/automation` reload; 60s ventet.
+- Verificeret: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 21:46). `family_day_husk_generate` kørt -> `husk=[]`. Debug: `debug/model.json`, `debug/husk.json`.
+- Deploy dev-dashboard only (http://homeassistant.local:8123): today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2 (`--wall-from tomorrow --max-columns 3 --theme family-wall`) verificeret. `tomorrow` urørt; ingen `family_overview` i `.storage/lovelace*`; produktion urørt.
+- Fejl: deploy-script mod `http://supervisor/core` gav `HTTP Error 401: Unauthorized` (token afvist); samme script lykkedes mod `http://homeassistant.local:8123`.

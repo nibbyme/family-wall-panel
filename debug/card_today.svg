@@ -1,18 +1,33 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="sans-serif">
-<text x="40" y="66" font-size="56" fill="#fff">Onsdag <tspan font-size="36" fill="#8fa3b5">9/12</tspan></text>
-<text x="1160" y="66" font-size="52" text-anchor="end" fill="#9ab">1–5°</text>
+<text x="40" y="66" font-size="56" fill="#fff">I morgen <tspan font-size="36" fill="#8fa3b5">Torsdag 10/12</tspan></text>
+<text x="1160" y="66" font-size="52" text-anchor="end" fill="#9ab">-1–5°</text>
 <text x="40" y="120" font-size="36" fill="#e8d9a8">Varm jakke, hue, handsker, foret fodtøj</text><rect x="192" y="176" width="8" height="405.0" rx="4" fill="#3c3c3c"/>
 
 
 
 
 
-<g opacity="0.33">
-<text x="160" y="283.64" font-size="54" text-anchor="end" fill="#aaa">10:45</text>
-<circle cx="196" cy="262.4" r="21.2" fill="#7fd18b" stroke="#141414" stroke-width="3"/>
 
-<text x="236" y="283.64" font-size="59" fill="#fff">Valde: Øjenlæge</text>
+<rect x="24" y="214.39999999999998" width="846" height="177.0" rx="18" fill="#262626"/>
+<text x="160" y="324.14" font-size="62" text-anchor="end" fill="#f0b429">07:00</text>
+<circle cx="196" cy="302.9" r="28.3" fill="#5fb3f9" stroke="#141414" stroke-width="4"/>
+
+<text x="236" y="295.34" font-size="85" fill="#fff">Michael: CPH</text>
+
+
+<text x="238" y="359.59999999999997" font-size="37" fill="#9aa">første i morgen</text>
+
+
+
+
+
+
+<g opacity="1">
+<text x="160" y="472.64" font-size="54" text-anchor="end" fill="#aaa">17:30</text>
+<circle cx="196" cy="451.4" r="21.2" fill="#f0a35e" stroke="#141414" stroke-width="3"/>
+
+<text x="236" y="472.64" font-size="59" fill="#fff">William: Spejder</text>
 </g>
 
 
@@ -20,32 +35,6 @@
 
 
 
-
-<rect x="24" y="322.4" width="846" height="177.0" rx="18" fill="#262626"/>
-<text x="160" y="432.14" font-size="62" text-anchor="end" fill="#f0b429">15:00</text>
-<circle cx="196" cy="410.9" r="28.3" fill="#5fb3f9" stroke="#141414" stroke-width="4"/>
-
-<text x="236" y="403.34" font-size="85" fill="#fff">Michael: CPH</text>
-
-
-<text x="238" y="467.59999999999997" font-size="37" fill="#9aa">nu</text>
-
-
-
-<rect x="870" y="176" width="300" height="170" rx="18" fill="#202020"/>
-<text x="900" y="284" font-size="100" fill="#fff">4°</text>
-<text x="900" y="324" font-size="24" fill="#8fa3b5">nu · 16:26</text>
-
-
-
-
-
-
-
-
-<rect x="870" y="366" width="300" height="54" rx="14" fill="#2f5d3a"/>
-
-<text x="890" y="406" font-size="27" fill="#a8e0b4">Hentes: Restaffald</text>
 
 
 
