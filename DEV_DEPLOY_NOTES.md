@@ -147,6 +147,6 @@
 - Cause of the gaps: the wall view has `max_columns: 4` but only 3 sections, so HA reserves an empty 4th column.
   `--max-columns 3` makes the 3 sections share the full width: column 1 goes from ~300 to ~400 px, and since the day
   card is an SVG scaled to its width, all its text grows by ~1/3. The day card also loses its Markdown padding (card_mod).
-- `tools/deploy_today.py`: new `--max-columns`; `--wall-from wall --dashboard lovelace` updates production in place.
+- `tools/deploy_today.py`: new `--max-columns`. Applied to DEV `Væg`/wall only. Production stays as is until the user says otherwise.
 - Card height: H=760 in the stack card fits a ~400 px wide column on the 1280x800 tablet with HA's top bar. If the
   bottom is cut off, lower H (e.g. 720); if there is space left, raise it.

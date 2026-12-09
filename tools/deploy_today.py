@@ -9,7 +9,7 @@ Standard library only (no pip installs needed). Run from anywhere:
     python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge
     python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3
     python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --max-columns 3 --dashboard lovelace
-        (production: replaces only section 1 of the existing Overview 'wall' view and sets 3 columns)
+        (production: ONLY when the user says so. Replaces only section 1 of the Overview 'wall' view, sets 3 columns)
         (copies view 'tomorrow' to 'wall' and puts the card as the only card of its FIRST section;
          the other sections stay exactly as in 'tomorrow'. 'tomorrow' itself is not changed.)
 
