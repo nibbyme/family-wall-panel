@@ -225,6 +225,7 @@ def main():
     ap.add_argument('--theme', default=None)
     ap.add_argument('--base-file', default=None)
     ap.add_argument('--fix-aula', default=None)
+    ap.add_argument('--fix-warnings', default=None)
     a = ap.parse_args()
 
     card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
@@ -304,6 +305,22 @@ def main():
                 if 'aula_summary' in txt and 'aula_mark_read' not in txt:
                     view['sections'][i] = fixed
                     print('Aula section %d replaced with read buttons (Michael/Kristina)' % (i + 1))
+        # --fix-warnings CARD: replace the old per-warning conditional cards (skybrud/storm/snestorm) with ONE banner
+        # card at the top of that section, shown only while sensor.family_warnings > 0. Once the banner is in the
+        # view this does nothing, so later manual edits are kept.
+        if a.fix_warnings and 'family_warnings' not in json.dumps(view):
+            wpath = a.fix_warnings if os.path.isabs(a.fix_warnings) else os.path.join(REPO, a.fix_warnings)
+            banner = {'type': 'markdown', 'content': read_card(wpath), 'grid_options': {'columns': 'full'},
+                      'visibility': [{'condition': 'numeric_state', 'entity': 'sensor.family_warnings', 'above': 0}],
+                      'card_mod': {'style': 'ha-card { background: none; box-shadow: none; border: none; }\n'
+                                            'ha-markdown { padding: 0 !important; }'}}
+            for i, sec in enumerate(view.get('sections', [])):
+                old = [c for c in sec.get('cards', []) if c.get('type') == 'conditional' and
+                       any(x in json.dumps(c) for x in ('skybrud_alert', 'storm_alert', 'snestorm_alert'))]
+                if old:
+                    sec['cards'] = [banner] + [c for c in sec['cards'] if c not in old]
+                    print('section %d: %d warning cards replaced by the banner' % (i + 1, len(old)))
+                    break
     else:
         view = dict(VIEW, cards=[card_obj])
     idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)

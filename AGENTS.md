@@ -63,6 +63,10 @@ Everything else: just do it.
    - `sensor.family_day_daily` attribute `daily` (about 6 items)
    - `sensor.family_day_calendar` attribute `events`, `sensor.family_day_trash` attribute `events`
    - `sensor.family_day_model` attribute `days`: must be a list of 5 days. Save it to `debug/model.json`.
+   - `sensor.family_warnings` (state = number of valid warnings, attribute `warnings`). Save it to `debug/warnings.json`,
+     together with the states of `input_boolean.*_alert` and `input_text.*_alert_summary` and their last_changed.
+   - Export the automation(s) that turn on `input_boolean.skybrud_alert` / `storm_alert` / `snestorm_alert` and write the
+     summaries to `debug/warning_automations.yaml` (read only; do not change them).
    Then run `script.family_day_husk_generate` once, wait up to 60 seconds and read `sensor.family_day_husk`
    (attribute `husk`, a list of kid/text/date). It needs an `ai_task.*` entity: the script picks the first one.
    If none exists or the AI call fails, save the error to `debug/husk_error.txt` and carry on with the rest.
@@ -71,7 +75,7 @@ Everything else: just do it.
    `python3 tools/deploy_today.py`  (today card -> view `today`)
    `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    `python3 tools/deploy_today.py --card dashboards/family-flow-card.yaml --view flow --title Overblik`  (flow card -> view `flow`)
-   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall --fix-aula dashboards/aula-section.json`
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall --fix-aula dashboards/aula-section.json --fix-warnings dashboards/family-warn-card.yaml`
    (DEV `Væg`/wall: ONLY section 1, the day card, is replaced. Sections 2 and 3 are the user's: they are synced from the
    production export `dashboards/overview-production-wall-view.json` only when that file changed since the last sync
    (tracked in `debug/wall_base.sha`, commit it); otherwise they are left exactly as the user arranged them on DEV.
@@ -80,6 +84,9 @@ Everything else: just do it.
    while a message is unread, two buttons "✓ Michael" / "✓ Kristina" calling `script.aula_mark_read`
    (from `packages/family_aula_read.yaml`, which also adds `input_text.aula_read_*`). Applied only while the column
    lacks those buttons.
+   `--fix-warnings`: replaces the three old warning cards (skybrud/storm/snestorm conditionals) in column 2 with ONE banner
+   at the top (`dashboards/family-warn-card.yaml`), visible only while `sensor.family_warnings` > 0
+   (`packages/family_warnings.yaml`: hides warnings whose time window has passed, and empty/unknown texts).
    Once fixed it is left alone. Never use `--wall-from tomorrow` again. 3 columns, view theme `family-wall` = 8px gaps, day card without padding.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
@@ -116,7 +123,8 @@ If you change a repo file to make it work, commit the change so the repo stays t
   automation that writes them, not these files. The short Husk chips on the day cards are made from the same text by the AI Task.
 - The cards are embedded SVG in a Markdown card. If `debug/card_today.svg` looks right but the tablet shows
   a broken image, report it. Do not replace the approach on your own.
-- The skybrud warning shows as text only, not as a band on the timeline.
+- Warnings: the day of a warning is taken from when its summary text was last changed. After an HA restart that time
+  can be reset, so an old warning might show again until its window passes. Report it if you see that.
 
 ## Style of your reports
 

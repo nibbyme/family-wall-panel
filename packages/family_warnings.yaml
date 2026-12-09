@@ -1,0 +1,53 @@
+# /homeassistant/packages/family_warnings.yaml
+# Which weather warnings are still worth showing on the wall.
+# A warning counts while: its input_boolean is on, its summary text is not empty/unknown, and its time window
+# has not passed. The window is read from the text ("kl. 16:00–22:00"); "I morgen" in the text means tomorrow.
+# Without a window the warning lasts until midnight of its day. The day is taken from when the text was written.
+# Display only: the input_booleans are not changed.
+
+template:
+  - sensor:
+      - name: Family warnings
+        unique_id: family_warnings
+        state: >
+          {{ (this.attributes.get('warnings') or []) | count if this is defined and this.attributes is defined else 0 }}
+        attributes:
+          warnings: >
+            {% set defs = [
+              {'kind': 'skybrud', 'title': 'Skybrud', 'b': 'input_boolean.skybrud_alert', 't': 'input_text.skybrud_alert_summary', 'prio': 1},
+              {'kind': 'storm', 'title': 'Storm', 'b': 'input_boolean.storm_alert', 't': 'input_text.storm_alert_summary', 'prio': 2},
+              {'kind': 'snestorm', 'title': 'Snestorm', 'b': 'input_boolean.snestorm_alert', 't': 'input_text.snestorm_alert_summary', 'prio': 3}
+            ] %}
+            {% set ns = namespace(l=[]) %}
+            {% for d in defs %}
+              {% set txt = states(d.t) | trim %}
+              {% if is_state(d.b, 'on') and txt not in ['', 'unknown', 'unavailable'] %}
+                {% set ex = expand(d.t) %}
+                {% set written = (ex[0].last_changed | as_local) if ex | count > 0 else now() %}
+                {% set tomorrow = txt | lower is search('^\s*i morgen') %}
+                {% set offs = (written.date() - now().date()).days + (1 if tomorrow else 0) %}
+                {% set m = txt | regex_findall('(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})') %}
+                {% if m | count > 0 %}
+                  {% set w = m[0] %}
+                  {% set start = today_at('%02d:%02d' | format(w[0] | int, w[1] | int)) + timedelta(days=offs) %}
+                  {% set end = today_at('%02d:%02d' | format(w[2] | int, w[3] | int)) + timedelta(days=offs) %}
+                  {% set end = end + timedelta(days=1) if end <= start else end %}
+                  {% set window = '%02d:%02d–%02d:%02d' | format(w[0] | int, w[1] | int, w[2] | int, w[3] | int) %}
+                {% else %}
+                  {% set start = today_at('00:00') + timedelta(days=offs) %}
+                  {% set end = start + timedelta(days=1) %}
+                  {% set window = '' %}
+                {% endif %}
+                {% if now() < end %}
+                  {% set detail = txt | regex_replace('^\s*(i dag|i morgen)\s*:?\s*', '', ignorecase=true) %}
+                  {% set detail = detail | regex_replace('\s*·?\s*(regn\s*)?kl\.?\s*\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}', '', ignorecase=true) %}
+                  {% set ns.l = ns.l + [{
+                    'kind': d.kind, 'title': d.title, 'prio': d.prio,
+                    'start': start.isoformat(), 'end': end.isoformat(), 'window': window,
+                    'active': now() >= start, 'day': (start.date() - now().date()).days,
+                    'rank': (0 if window and now() >= start else 1 if window and start.date() == now().date() else 2 if now() >= start else 3),
+                    'detail': detail | trim }] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.l | sort(attribute='start') | sort(attribute='prio') | sort(attribute='rank') }}

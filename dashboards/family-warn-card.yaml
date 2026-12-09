@@ -1,0 +1,50 @@
+# Warning banner (design D): only shown while sensor.family_warnings > 0 (see packages/family_warnings.yaml).
+# The most important warning as a big banner with countdown; other warnings as small lines below.
+# Disappears by itself when the warning's time window has passed.
+type: markdown
+content: |
+  {% set VERSION = 'warn-v1' %}
+  {% set ws = state_attr('sensor.family_warnings', 'warnings') or [] %}
+  {% if ws | count > 0 %}
+  {% set W = 420 %}
+  {% set C = {'skybrud': {'bg': '#5a1f1f', 'fg': '#ffc9c9', 'ic': '☂', 'tip': 'Regntøj og gummistøvler'},
+              'storm': {'bg': '#5a3a14', 'fg': '#ffd9a0', 'ic': '≋', 'tip': 'Vindtæt tøj, pas på på cyklen'},
+              'snestorm': {'bg': '#1f3b5a', 'fg': '#cfe4ff', 'ic': '❄', 'tip': 'Varmt tøj, beregn ekstra tid'}} %}
+  {% macro when(w) -%}
+  {%- set s = as_datetime(w.start) | as_local %}{% set e = as_datetime(w.end) | as_local -%}
+  {%- set mins = ((s - now()).total_seconds() / 60) | round(0) | int -%}
+  {%- if w.active and w.window %}nu · til {{ e.strftime('%H:%M') }}
+  {%- elif w.active %}i dag
+  {%- elif w.day == 0 %}om {{ ((mins // 60) ~ ' t ' if mins >= 60 else '') ~ (mins % 60) ~ ' min' }}
+  {%- elif w.day == 1 %}i morgen{{ (' kl. ' ~ s.strftime('%H:%M')) if w.window else '' }}
+  {%- else %}{{ s.day }}/{{ s.month }}{%- endif -%}
+  {%- endmacro %}
+  {% set b = ws[0] %}{% set c = C[b.kind] %}
+  {% set dl = ([b.window] if b.window else []) + ([b.detail] if b.detail else []) %}
+  {% set dtxt = dl | join(' · ') %}
+  {% set dlines = (dtxt | wordwrap(30, true, '\n')).split('\n')[:2] if dtxt else [] %}
+  {% set BH = 74 + dlines | count * 24 + 28 %}
+  {% set others = ws[1:] %}
+  {% set H = BH + others | count * 46 + 4 %}
+  {% set svg %}
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ W }} {{ H }}" width="{{ W }}" height="{{ H }}" font-family="sans-serif">
+  <rect x="2" y="2" width="{{ W - 4 }}" height="{{ BH - 4 }}" rx="16" fill="{{ c.bg }}"/>
+  <text x="22" y="62" font-size="48" fill="#fff">{{ c.ic }}</text>
+  {% set t1 = b.title ~ ' ' ~ when(b) %}
+  {% set f1 = [[30, 300 / ([t1 | length, 1] | max * 0.56)] | min, 20] | max | round(0) %}
+  <text x="84" y="50" font-size="{{ f1 }}" fill="#fff">{{ t1 | e }}</text>
+  {% for ln in dlines %}
+  <text x="84" y="{{ 80 + loop.index0 * 24 }}" font-size="18" fill="{{ c.fg }}">{{ ln | e }}</text>
+  {% endfor %}
+  <text x="84" y="{{ 80 + dlines | count * 24 }}" font-size="16" fill="{{ c.fg }}" opacity="0.8">{{ c.tip }}</text>
+  {% for o in others %}
+  {% set oc = C[o.kind] %}{% set y = BH + loop.index0 * 46 %}
+  <rect x="2" y="{{ y }}" width="{{ W - 4 }}" height="40" rx="12" fill="{{ oc.bg }}" opacity="0.75"/>
+  {% set t2 = oc.ic ~ ' ' ~ o.title ~ ' ' ~ when(o) ~ ((' · ' ~ o.detail) if o.detail else '') %}
+  <text x="18" y="{{ y + 26 }}" font-size="17" fill="{{ oc.fg }}">{{ t2 | truncate(40, true, '…', 0) | e }}</text>
+  {% endfor %}
+  <text x="{{ W - 10 }}" y="{{ BH - 10 }}" font-size="9" text-anchor="end" fill="#ffffff" opacity="0.3">{{ VERSION }}</text>
+  </svg>
+  {% endset %}
+  <img width="100%" src="data:image/svg+xml;base64,{{ svg | base64_encode }}">
+  {% endif %}

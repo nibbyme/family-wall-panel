@@ -213,3 +213,12 @@
 - Data OK: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 22:22). `family_day_husk_generate` kørt -> husk=[] (state 2026-12-09T21:22:41+00:00). Debug gemt.
 - Deploy dev-dashboard verificeret: today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2. Wall: base unchanged (in place) + `Aula section 3 replaced with read buttons (Michael/Kristina)` via `--fix-aula`. `tomorrow` urørt.
 - `family_overview` ikke fundet i `.storage/lovelace*`.
+
+## 2026-12-09 Claude (weather warnings, design D)
+- New `packages/family_warnings.yaml`: `sensor.family_warnings` lists the warnings still worth showing (input_boolean on,
+  text not empty/unknown, time window not passed; window read from "kl. 16:00–22:00", "I morgen" = tomorrow, no window =
+  until midnight). Display only, the input_booleans are not changed. Ranked: windowed active/upcoming today first.
+- New `dashboards/family-warn-card.yaml` (warn-v1): big banner for the top warning ("Skybrud om 50 min", "nu · til 22:00",
+  "i morgen kl. 06:00") with window, amount and a clothing tip; other warnings as small lines. Hidden when none.
+- `--fix-warnings` swaps the 3 old conditional warning cards in DEV column 2 for the banner, once. Previews:
+  `previews/warn_banner_examples.png`.
