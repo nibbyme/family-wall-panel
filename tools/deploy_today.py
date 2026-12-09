@@ -7,7 +7,10 @@ Standard library only (no pip installs needed). Run from anywhere:
     python3 tools/deploy_today.py --dry-run       # only render the card and save debug files
     python3 tools/deploy_today.py --dashboard X   # another dashboard (url_path)
     python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge
-    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3 --theme family-wall
+    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall \
+        --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall
+        (DEV wall: only section 1 is replaced; sections 2+ come from the production export when that file changed,
+         otherwise they are left as the user arranged them)
     python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --max-columns 3 --dashboard lovelace
         (production: ONLY when the user says so. Replaces only section 1 of the Overview 'wall' view, sets 3 columns)
         (copies view 'tomorrow' to 'wall' and puts the card as the only card of its FIRST section;
@@ -220,6 +223,7 @@ def main():
     ap.add_argument('--wall-from', default=None)
     ap.add_argument('--max-columns', type=int, default=None)
     ap.add_argument('--theme', default=None)
+    ap.add_argument('--base-file', default=None)
     a = ap.parse_args()
 
     card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
@@ -258,8 +262,24 @@ def main():
 
     views = cfg.setdefault('views', [])
     card_obj = {'type': 'markdown', 'content': content}
+    synced = None
     if a.wall_from:
         srcv = next((v for v in views if v.get('path') == a.wall_from), None)
+        # --base-file: a view exported from production. When that file changed since the last sync (or the
+        # target view does not exist yet), the other sections are taken from it. Otherwise the target view is
+        # updated in place, so manual edits in sections 2+ are kept.
+        if a.base_file:
+            bpath = a.base_file if os.path.isabs(a.base_file) else os.path.join(REPO, a.base_file)
+            braw = open(bpath, 'rb').read()
+            bsha = __import__('hashlib').sha256(braw).hexdigest()
+            shafile = os.path.join(DEBUG, 'wall_base.sha')
+            last = open(shafile).read().strip() if os.path.isfile(shafile) else ''
+            if bsha != last or not srcv:
+                srcv = json.loads(braw.decode('utf-8'))
+                synced = (shafile, bsha)
+                print('sections 2+ taken from %s (changed since last sync)' % a.base_file)
+            else:
+                print('base file unchanged since last sync: updating view "%s" in place' % a.wall_from)
         if not srcv or not srcv.get('sections'):
             fail('view "%s" not found or has no sections' % a.wall_from, 5)
         view = json.loads(json.dumps(srcv))
@@ -293,6 +313,8 @@ def main():
         ok = bool(v) and v.get('type') == 'panel' and len(v.get('cards', [])) == 1 and v['cards'][0].get('content') == content
     if not ok:
         fail('verification: saved view does not match the repo card', 7)
+    if synced:
+        open(synced[0], 'w').write(synced[1] + '\n')
     print('OK: /%s/%s shows %s (verified)' % (a.dashboard, a.view, version))
 
 

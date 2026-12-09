@@ -71,9 +71,11 @@ Everything else: just do it.
    `python3 tools/deploy_today.py`  (today card -> view `today`)
    `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    `python3 tools/deploy_today.py --card dashboards/family-flow-card.yaml --view flow --title Overblik`  (flow card -> view `flow`)
-   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3 --theme family-wall`
-   (DEV `Væg`/wall: 3 columns, view theme `family-wall` = 8px gaps between sections instead of 32px, day card without padding.)
-   (stack card -> view `wall`: a copy of `tomorrow` where section 1 is replaced by the stack card; sections 2 and 3 stay as in `tomorrow`. THIS is the layout the user wants.)
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall`
+   (DEV `Væg`/wall: ONLY section 1, the day card, is replaced. Sections 2 and 3 are the user's: they are synced from the
+   production export `dashboards/overview-production-wall-view.json` only when that file changed since the last sync
+   (tracked in `debug/wall_base.sha`, commit it); otherwise they are left exactly as the user arranged them on DEV.
+   Never use `--wall-from tomorrow` again. 3 columns, view theme `family-wall` = 8px gaps, day card without padding.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
    `OK: /dev-dashboard/<view> shows <version> (verified)`. If it prints `FAILED: ...`, do not work around it by hand:

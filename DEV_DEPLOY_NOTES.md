@@ -173,3 +173,11 @@
 - Verificeret: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 21:46). `family_day_husk_generate` kørt -> `husk=[]`. Debug: `debug/model.json`, `debug/husk.json`.
 - Deploy dev-dashboard only (http://homeassistant.local:8123): today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2 (`--wall-from tomorrow --max-columns 3 --theme family-wall`) verificeret. `tomorrow` urørt; ingen `family_overview` i `.storage/lovelace*`; produktion urørt.
 - Fejl: deploy-script mod `http://supervisor/core` gav `HTTP Error 401: Unauthorized` (token afvist); samme script lykkedes mod `http://homeassistant.local:8123`.
+
+## 2026-12-09 Claude (stop resetting the user's DEV wall)
+- Bug: the DEV wall was rebuilt from the `tomorrow` view on every loop, which overwrote the user's manual changes in
+  sections 2 and 3 (old picture-entity camera, missing waste card and conditional alert cards).
+- Now: `--wall-from wall --base-file dashboards/overview-production-wall-view.json`. Section 1 (day card) is always
+  replaced; sections 2+ are synced from the production export only when that file changed since the last sync
+  (`debug/wall_base.sha`), otherwise left as the user arranged them. The first run after this change syncs from the
+  production export (10:34Z, 9 Dec), which restores the styled camera caption, waste card and conditional alerts.
