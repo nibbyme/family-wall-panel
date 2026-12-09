@@ -1,6 +1,6 @@
 {
   "entity_id": "sensor.family_day_model",
-  "state": "2026-12-09 21:47",
+  "state": "2026-12-09 22:04",
   "attributes": {
     "days": [
       {
@@ -10,7 +10,7 @@
         "dn": "Onsdag",
         "dd": "9/12",
         "lo": 0.8,
-        "hi": 4.9,
+        "hi": 5.2,
         "rain": 10.9,
         "wmax": 5.0,
         "gmax": 8.8,
@@ -19,16 +19,8 @@
         "hourly": false,
         "rows": [
           {
-            "h": 21,
-            "temp": 4.6,
-            "rain": 0.0,
-            "prob": 0.0,
-            "wind": 3.3,
-            "gust": 5.6
-          },
-          {
             "h": 22,
-            "temp": 4.7,
+            "temp": 5.2,
             "rain": 0.0,
             "prob": 0.0,
             "wind": 3.9,
@@ -68,7 +60,7 @@
         "dn": "Torsdag",
         "dd": "10/12",
         "lo": -0.6,
-        "hi": 4.8,
+        "hi": 5.2,
         "rain": 0.0,
         "wmax": 6.3,
         "gmax": 11.4,
@@ -329,11 +321,11 @@
     ],
     "friendly_name": "Family day model"
   },
-  "last_changed": "2026-12-09T20:47:00.446021+00:00",
-  "last_reported": "2026-12-09T20:47:00.446021+00:00",
-  "last_updated": "2026-12-09T20:47:00.446021+00:00",
+  "last_changed": "2026-12-09T21:04:00.516400+00:00",
+  "last_reported": "2026-12-09T21:04:00.516400+00:00",
+  "last_updated": "2026-12-09T21:04:00.516400+00:00",
   "context": {
-    "id": "01M9E8YETYVXJXEYY2E3ZWZP87",
+    "id": "01M9E9XK0448V3MYQYH76YXTDE",
     "parent_id": null,
     "user_id": null
   }

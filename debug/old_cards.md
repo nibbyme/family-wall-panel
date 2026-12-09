@@ -1,6 +1,3 @@
-# Old card search (2026-12-09 loop)
+# old family_overview card search
 
-Searched `/homeassistant/.storage/lovelace*` for `family_overview`:
-- No matches found.
-
-Action: none (nothing to remove; nothing in dev-dashboard).
+- none found in /homeassistant/.storage/lovelace*

@@ -181,3 +181,11 @@
   replaced; sections 2+ are synced from the production export only when that file changed since the last sync
   (`debug/wall_base.sha`), otherwise left as the user arranged them. The first run after this change syncs from the
   production export (10:34Z, 9 Dec), which restores the styled camera caption, waste card and conditional alerts.
+
+## 2026-12-09 21:02 UTC (OpenCode loop, AGENTS v7b10622)
+
+- `git pull` (already up to date on e1f52d2-derived work after export push). Copied `packages/family_day.yaml` (sha256 4d5302b8..., backup `family_day.yaml.bak_20261209_210225`) + `themes/family-wall.yaml` to `/homeassistant`. `frontend.themes: !include_dir_merge_named themes` already present.
+- Config valid. Reloaded `frontend.reload_themes`, `template`, `script`, `automation` (no restart). 60s wait.
+- Data OK: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 22:03). `script.family_day_husk_generate` kørt -> `sensor.family_day_husk` husk=[] (2026-12-09T21:04:00+00:00). Debug: `debug/model.json`, `debug/husk.json`.
+- Deploy dev-dashboard (http://homeassistant.local:8123): today=today-v3 OK, row=row-v2 OK, flow=flow-v1 OK, wall=stack-v2 OK (`--wall-from wall --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall`; sections 2+ synced from production export because changed). `tomorrow` urørt.
+- `family_overview` søgning: ingen fund i `/homeassistant/.storage/lovelace*` (`debug/old_cards.md`).
