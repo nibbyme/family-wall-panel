@@ -1,0 +1,232 @@
+# Weather alert latch - alerts stay visible until dismissed (tapped).
+# Each alert is an input_boolean that turns on when the varsel sensor triggers
+# and an input_text holding a summary.
+#
+# The skybrud summary is NOT frozen. It is rebuilt on every hourly run from the
+# varsel attributes, so the day label walks forward as the event approaches
+# ("Onsdag" -> "I morgen" -> "I dag"), gains a clock window once OpenWeatherMap
+# resolves the hours, and is marked "· sket" once the day is over. The alert is
+# cleared 12 hours after the alerted day has ended.
+#
+# The varsel sensor reports the forecast, not the clock: once a day is over it
+# simply moves on to the next rainy day, so it cannot tell that an earlier alert
+# has expired. Expiry therefore reads peak_day_offset, which is why the skybrud
+# scan covers days[0:3] (today onward) rather than days[1:3].
+
+input_boolean:
+  skybrud_alert:
+    name: "Skybrud alert"
+  storm_alert:
+    name: "Storm alert"
+  snestorm_alert:
+    name: "Snestorm alert"
+
+input_text:
+  skybrud_alert_summary:
+    name: "Skybrud alert summary"
+    max: 200
+  storm_alert_summary:
+    name: "Storm alert summary"
+    max: 200
+  snestorm_alert_summary:
+    name: "Snestorm alert summary"
+    max: 200
+
+automation:
+  - id: weather_alert_skybrud_latch
+    alias: "Vejr - Latch skybrud alert"
+    description: >-
+      Holds the skybrud alert on the dashboard until it is tapped away or until
+      12 hours after the alerted day has passed. Each run rewrites the summary
+      so the day label tracks the event as it approaches ("Onsdag", then
+      "I morgen", then "I dag"), keeps the figures in step with the live
+      forecast, and switches to "sket" once the day is over.
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.skybrud_varsel
+        to: "on"
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        hours: "/1"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.skybrud_varsel
+        state: "on"
+    actions:
+      # All comparisons are between tz-aware datetimes. as_datetime() on a bare
+      # date yields a NAIVE datetime, which cannot be compared with now().
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.skybrud_alert
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.skybrud_alert_summary
+        data:
+          value: >-
+            {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+            {% set n = now() %}
+            {% set pd = as_datetime(now().strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.skybrud_varsel', 'peak_day_offset') | int(0)) %}
+            {% set diff = (pd.date() - n.date()).days %}
+            {% set uge = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] %}
+            {% set label = 'I dag' if diff == 0 else ('I morgen' if diff == 1 else uge[pd.weekday()]) %}
+            {% set md = state_attr('binary_sensor.skybrud_varsel', 'max_daily_precipitation_48h') %}
+            {% set rf = state_attr('binary_sensor.skybrud_varsel', 'rain_from') %}
+            {% set rt = state_attr('binary_sensor.skybrud_varsel', 'rain_to') %}
+            {% set dag_slut = pd + timedelta(days=1) %}
+            {% set head = (label | capitalize) ~ ': ' ~ (md | replace('.', ',')) %}
+            {% set vindue = ' · regn kl. ' ~ rf ~ '–' ~ rt if rf and rt else '' %}
+            {% set sket = ' · sket' if n > dag_slut else '' %}
+            {{ head ~ vindue ~ sket }}
+      - if:
+          - condition: template
+            value_template: >-
+              {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+              {% set n = now() %}
+              {% set pd = as_datetime(now().strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.skybrud_varsel', 'peak_day_offset') | int(0)) %}
+              {{ n >= pd + timedelta(days=1, hours=12) }}
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.skybrud_alert
+
+  - id: weather_alert_skybrud_expire
+    alias: "Vejr - Udgå skybrud alert"
+    description: >-
+      Safety net. skybrud_varsel reports the forecast, not the clock, so once the
+      alerted day is over it can flip back to "on" for the next rainy day and
+      keep the expired alert alive. This checks the latched alert's own day and
+      clears it 12 hours after that day has passed, regardless of the forecast.
+    triggers:
+      - trigger: time_pattern
+        hours: "/1"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.skybrud_alert
+        state: "on"
+    actions:
+      - if:
+          - condition: template
+            value_template: >-
+              {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+              {% set n = now() %}
+              {% set pd = as_datetime(now().strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.skybrud_varsel', 'peak_day_offset') | int(0)) %}
+              {{ n >= pd + timedelta(days=1, hours=12) }}
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.skybrud_alert
+
+  - id: weather_alert_storm_latch
+    alias: "Vejr - Latch storm alert"
+    description: >-
+      Holds the storm alert on the dashboard until it is tapped away or until 12
+      hours after the peak hour has passed. Rebuilt hourly, so the day label
+      walks forward as the event approaches and is marked sket once the day is
+      over.
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.storm_varsel
+        to: "on"
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        hours: "/1"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.storm_varsel
+        state: "on"
+    actions:
+      # Same tz-aware handling as the skybrud latch: as_datetime() on a bare date
+      # returns a NAIVE datetime, which cannot be compared with now().
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.storm_alert
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.storm_alert_summary
+        data:
+          value: >-
+            {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+            {% set n = now() %}
+            {% set pd = as_datetime(n.strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.storm_varsel', 'peak_day_offset') | int(0)) %}
+            {% set diff = (pd.date() - n.date()).days %}
+            {% set uge = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] %}
+            {% set label = 'I dag' if diff == 0 else ('I morgen' if diff == 1 else uge[pd.weekday()]) %}
+            {% set dag_slut = pd + timedelta(days=1) %}
+            {% set ws = state_attr('binary_sensor.storm_varsel', 'max_wind_speed_48h') %}
+            {% set gs = state_attr('binary_sensor.storm_varsel', 'max_gust_48h') %}
+            {% set vf = state_attr('binary_sensor.storm_varsel', 'vind_fra') %}
+            {% set vt = state_attr('binary_sensor.storm_varsel', 'vind_til') %}
+            {% set head = (label | capitalize) ~ ': vind ' ~ ws ~ ' (stød ' ~ gs ~ ')' %}
+            {% set vindue = ' · kl. ' ~ vf ~ '–' ~ vt if vf and vt else '' %}
+            {% set sket = ' · sket' if n > dag_slut else '' %}
+            {{ head ~ vindue ~ sket }}
+      - if:
+          - condition: template
+            value_template: >-
+              {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+              {% set n = now() %}
+              {% set pd = as_datetime(now().strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.storm_varsel', 'peak_day_offset') | int(0)) %}
+              {{ n >= pd + timedelta(days=1, hours=12) }}
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.storm_alert
+
+  - id: weather_alert_snestorm_latch
+    alias: "Vejr - Latch snestorm alert"
+    description: >-
+      Holds the snestorm alert on the dashboard until it is tapped away or until
+      12 hours after the peak hour has passed. Rebuilt hourly, so the day label
+      walks forward as the event approaches and is marked sket once the day is
+      over.
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.snestorm_varsel
+        to: "on"
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        hours: "/1"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.snestorm_varsel
+        state: "on"
+    actions:
+      # Same tz-aware handling as the skybrud latch.
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.snestorm_alert
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.snestorm_alert_summary
+        data:
+          value: >-
+            {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+            {% set n = now() %}
+            {% set pd = as_datetime(n.strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.snestorm_varsel', 'peak_day_offset') | int(0)) %}
+            {% set diff = (pd.date() - n.date()).days %}
+            {% set uge = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'] %}
+            {% set label = 'I dag' if diff == 0 else ('I morgen' if diff == 1 else uge[pd.weekday()]) %}
+            {% set dag_slut = pd + timedelta(days=1) %}
+            {% set ws = state_attr('binary_sensor.snestorm_varsel', 'max_wind_speed_48h') %}
+            {% set gs = state_attr('binary_sensor.snestorm_varsel', 'max_gust_48h') %}
+            {% set mt = state_attr('binary_sensor.snestorm_varsel', 'min_temperature_48h') %}
+            {% set vf = state_attr('binary_sensor.snestorm_varsel', 'vind_fra') %}
+            {% set vt = state_attr('binary_sensor.snestorm_varsel', 'vind_til') %}
+            {% set head = (label | capitalize) ~ ': sne + vind ' ~ ws ~ ' (stød ' ~ gs ~ '), ' ~ mt %}
+            {% set vindue = ' · kl. ' ~ vf ~ '–' ~ vt if vf and vt else '' %}
+            {% set sket = ' · sket' if n > dag_slut else '' %}
+            {{ head ~ vindue ~ sket }}
+      - if:
+          - condition: template
+            value_template: >-
+              {% set tz = as_datetime(now().strftime('%Y-%m-%dT%H:%M:%S%z')).tzinfo %}
+              {% set n = now() %}
+              {% set pd = as_datetime(now().strftime('%Y-%m-%d')).replace(tzinfo=tz) + timedelta(days=state_attr('binary_sensor.snestorm_varsel', 'peak_day_offset') | int(0)) %}
+              {{ n >= pd + timedelta(days=1, hours=12) }}
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.snestorm_alert

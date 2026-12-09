@@ -112,7 +112,7 @@
 
 
 
-<text x="14" y="285.95" font-size="16" fill="#a9c7e8">⛅ Delvist skyet · frost</text>
+<text x="14" y="285.95" font-size="16" fill="#a9c7e8">☀ Klart · frost</text>
 
 
 
@@ -176,14 +176,14 @@
 
 
 <text x="14" y="536.75" font-size="25" fill="#fff">Søndag <tspan font-size="12" fill="#8fa3b5">13/12</tspan></text>
-<text x="406" y="536.75" font-size="20" text-anchor="end" fill="#9ab">-2–0°</text>
+<text x="406" y="536.75" font-size="20" text-anchor="end" fill="#9ab">-5–0°</text>
 
 
 
 
 
 
-<text x="14" y="571.55" font-size="16" fill="#a9c7e8">❄ Sne · regn 4 mm · frost</text>
+<text x="14" y="571.55" font-size="16" fill="#a9c7e8">❄ Sne · regn 0.9 mm · frost</text>
 
 
 

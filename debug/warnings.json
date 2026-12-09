@@ -1,0 +1,60 @@
+{
+  "family_warnings": {
+    "state": "0",
+    "attributes": {
+      "warnings": [],
+      "friendly_name": "Family warnings"
+    },
+    "last_changed": "2026-12-09T21:40:17.285531+00:00"
+  },
+  "entities": {
+    "input_boolean.skybrud_alert": {
+      "state": "on",
+      "last_changed": "2026-12-07T10:11:29.882411+00:00",
+      "attributes": {
+        "friendly_name": "Skybrud alert"
+      },
+      "error": null
+    },
+    "input_boolean.storm_alert": {
+      "state": "off",
+      "last_changed": "2026-12-07T10:11:29.883391+00:00",
+      "attributes": {
+        "friendly_name": "Storm alert"
+      },
+      "error": null
+    },
+    "input_boolean.snestorm_alert": {
+      "state": "off",
+      "last_changed": "2026-12-07T10:11:29.884243+00:00",
+      "attributes": {
+        "friendly_name": "Snestorm alert"
+      },
+      "error": null
+    },
+    "input_text.skybrud_alert_summary": {
+      "state": "I dag: 17,4 mm · regn kl. 16:00–22:00",
+      "last_changed": "2026-12-07T10:11:29.879378+00:00",
+      "attributes": {
+        "friendly_name": "Skybrud alert summary"
+      },
+      "error": null
+    },
+    "input_text.storm_alert_summary": {
+      "state": "I dag: vind 9.9 m/s (stød 18.1 m/s)",
+      "last_changed": "2026-12-07T10:11:29.880599+00:00",
+      "attributes": {
+        "friendly_name": "Storm alert summary"
+      },
+      "error": null
+    },
+    "input_text.snestorm_alert_summary": {
+      "state": "unknown",
+      "last_changed": "2026-12-07T10:11:29.881216+00:00",
+      "attributes": {
+        "friendly_name": "Snestorm alert summary"
+      },
+      "error": null
+    }
+  }
+}

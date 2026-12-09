@@ -222,3 +222,10 @@
   "i morgen kl. 06:00") with window, amount and a clothing tip; other warnings as small lines. Hidden when none.
 - `--fix-warnings` swaps the 3 old conditional warning cards in DEV column 2 for the banner, once. Previews:
   `previews/warn_banner_examples.png`.
+
+## 2026-12-09 21:40 UTC (OpenCode loop, warnings banner)
+
+- `git pull` fik warning-banner (family_warnings.yaml, family-warn-card.yaml, deploy --fix-warnings, AGENTS opdateret). Kopierede 3 packages + theme til `/homeassistant` (backups `*.bak_20261209_214017`). Config valid. Reloaded frontend.reload_themes, template, script, automation, input_text (ingen restart).
+- Data OK: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (2026-12-09 22:40). `sensor.family_warnings` state=0 (debug/warnings.json). Warning-automations eksport: ingen i automations.yaml; kilde er `/homeassistant/packages/weather_alerts.yaml` (kopieret til debug/warning_automations.yaml). `family_day_husk_generate` kørt -> husk=[].
+- Deploy dev-dashboard verificeret: today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2. Wall: base unchanged (in place) + “section 2: 3 warning cards replaced by the banner”. `tomorrow` urørt.
+- `family_overview`: ingen fund i `.storage/lovelace*`.

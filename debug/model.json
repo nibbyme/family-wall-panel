@@ -1,6 +1,6 @@
 {
   "entity_id": "sensor.family_day_model",
-  "state": "2026-12-09 22:23",
+  "state": "2026-12-09 22:42",
   "attributes": {
     "days": [
       {
@@ -193,16 +193,16 @@
             "temp": -0.2,
             "rain": 0.0,
             "prob": 0.0,
-            "wind": 3.0,
-            "gust": 5.3
+            "wind": 3.5,
+            "gust": 6.0
           },
           {
             "h": 22,
             "temp": 0.2,
             "rain": 0.0,
             "prob": 0.0,
-            "wind": 3.6,
-            "gust": 6.3
+            "wind": 3.9,
+            "gust": 6.8
           }
         ],
         "spans": [
@@ -235,12 +235,12 @@
         "label": "Fredag",
         "dn": "Fredag",
         "dd": "11/12",
-        "lo": -0.9,
+        "lo": -0.8,
         "hi": 2.1,
         "rain": 0.0,
-        "wmax": 4.8,
-        "gmax": 8.7,
-        "cond": "Delvist skyet",
+        "wmax": 4.3,
+        "gmax": 7.9,
+        "cond": "Klart",
         "clothing": "Overall, hue, vanter, varme støvler",
         "hourly": false,
         "rows": [],
@@ -272,11 +272,11 @@
         "label": "Lørdag",
         "dn": "Lørdag",
         "dd": "12/12",
-        "lo": -3.8,
-        "hi": -0.4,
+        "lo": -4.4,
+        "hi": -0.3,
         "rain": 0.0,
-        "wmax": 3.0,
-        "gmax": 5.2,
+        "wmax": 3.1,
+        "gmax": 5.4,
         "cond": "Klart",
         "clothing": "Overall, hue, vanter, varme støvler",
         "hourly": false,
@@ -296,11 +296,11 @@
         "label": "Søndag",
         "dn": "Søndag",
         "dd": "13/12",
-        "lo": -2.3,
-        "hi": -0.1,
-        "rain": 4.0,
-        "wmax": 5.3,
-        "gmax": 9.6,
+        "lo": -4.7,
+        "hi": -0.3,
+        "rain": 0.9,
+        "wmax": 4.2,
+        "gmax": 8.1,
         "cond": "Sne",
         "clothing": "Overall, hue, vanter, varme støvler, regntøj",
         "hourly": false,
@@ -308,12 +308,8 @@
         "spans": [],
         "chips": [
           {
-            "kind": "rain",
-            "text": "Regn 4.0 mm"
-          },
-          {
             "kind": "frost",
-            "text": "Frost -2°"
+            "text": "Frost -5°"
           }
         ],
         "events": []
@@ -321,11 +317,11 @@
     ],
     "friendly_name": "Family day model"
   },
-  "last_changed": "2026-12-09T21:23:00.180532+00:00",
-  "last_reported": "2026-12-09T21:23:00.180532+00:00",
-  "last_updated": "2026-12-09T21:23:00.180532+00:00",
+  "last_changed": "2026-12-09T21:42:00.141619+00:00",
+  "last_reported": "2026-12-09T21:42:00.141619+00:00",
+  "last_updated": "2026-12-09T21:42:00.141619+00:00",
   "context": {
-    "id": "01M9EB0BYM2KVAV96J33VE4XQD",
+    "id": "01M9EC356DNFQM1BR3SS0YAGKB",
     "parent_id": null,
     "user_id": null
   }

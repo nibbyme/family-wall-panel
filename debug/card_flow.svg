@@ -77,7 +77,7 @@
 
 
 
-<rect x="673.0" y="112.0" width="4" height="1" fill="#3a3a3a"/>
+<rect x="673.0" y="89.0" width="4" height="1" fill="#3a3a3a"/>
 
 
 
@@ -222,22 +222,15 @@
 
 
 <text x="619.0" y="40" font-size="25" fill="#fff">Søndag <tspan font-size="16" fill="#8fa3b5">13/12</tspan></text>
-<text x="882.5" y="40" font-size="20" text-anchor="end" fill="#9ab">-2–0°</text>
+<text x="882.5" y="40" font-size="20" text-anchor="end" fill="#9ab">-5–0°</text>
 
 
 
 
 
 
-<rect x="619.0" y="56" width="5" height="13" rx="2" fill="#7fb6f2"/>
-<text x="631.0" y="67" font-size="16" fill="#7fb6f2">Regn 4.0 mm</text>
-
-
-
-
-
-<rect x="619.0" y="79" width="5" height="13" rx="2" fill="#bfe3ff"/>
-<text x="631.0" y="90" font-size="16" fill="#bfe3ff">Frost -2°</text>
+<rect x="619.0" y="56" width="5" height="13" rx="2" fill="#bfe3ff"/>
+<text x="631.0" y="67" font-size="16" fill="#bfe3ff">Frost -5°</text>
 
 
 
@@ -247,10 +240,10 @@
 
 
 <g opacity="1">
-<text x="663.0" y="118.0" font-size="17" text-anchor="end" fill="#aaa"></text>
+<text x="663.0" y="95.0" font-size="17" text-anchor="end" fill="#aaa"></text>
 
 
-<text x="689.0" y="119.2" font-size="20" fill="#777">Ingen aftaler</text>
+<text x="689.0" y="96.2" font-size="20" fill="#777">Ingen aftaler</text>
 
 </g>
 
