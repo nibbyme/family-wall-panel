@@ -1,0 +1,11 @@
+# Theme for the wall view only (set with `theme: family-wall` on the view). Smaller gaps between sections,
+# so the three columns use the full width and the day card in column 1 gets bigger text.
+# HA defaults: column gap 32px, row gap 8px, column min 320px, column max 500px.
+family-wall:
+  ha-view-sections-column-gap: 8px
+  ha-view-sections-row-gap: 8px
+  ha-view-sections-column-min-width: 280px
+  ha-view-sections-column-max-width: 900px
+  modes:
+    light: {}
+    dark: {}

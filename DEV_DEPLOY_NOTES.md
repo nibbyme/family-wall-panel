@@ -158,3 +158,10 @@
 - Data OK: `family_day_hourly` 48, `family_day_daily` 6, `family_day_calendar` 6 events, `family_day_trash` 1, `family_day_model` 5 days (state 2026-12-09 16:25). Ran `script.family_day_husk_generate` (ai_task.openai_ai_task) -> `sensor.family_day_husk` husk=[] (2026-12-09T15:25:52Z). Saved `debug/model.json`, `debug/husk.json`.
 - Deployed verified to dev-dashboard via script: today=today-v3, row=row-v2, flow=flow-v1, wall=stack-v2 (`--wall-from tomorrow --max-columns 3`). `tomorrow` left as arranged. Only dev-dashboard touched.
 - Searched `.storage/lovelace*` for `family_overview`: no matches (`debug/old_cards.md`).
+
+## 2026-12-09 Claude (smaller gaps on DEV Væg/wall)
+- The remaining gap is HA's default 32px between sections (theme variable `ha-view-sections-column-gap`); it can only
+  be changed in a theme. New `themes/family-wall.yaml` (8px gaps, columns may grow to 900px), set only on the DEV
+  `wall` view via `--theme family-wall`, so other views and dark mode are unchanged.
+- Loop step 2 now copies `themes/*.yaml` and reloads themes (`frontend.reload_themes`, no restart).
+- Production unchanged: the user decides when it moves.

@@ -51,6 +51,10 @@ Everything else: just do it.
 
 1. `git pull` the branch.
 2. Copy `packages/*.yaml` to `/homeassistant/packages/` (back up the old file first).
+   Copy `themes/*.yaml` to `/homeassistant/themes/`. `configuration.yaml` must load that folder:
+   `frontend:` → `themes: !include_dir_merge_named themes`. If `frontend:` has no `themes:` key, add that line.
+   If it already loads themes from another file or folder, put `family-wall` there instead (merge, never replace
+   existing themes). After the config check (step 3), call `frontend.reload_themes` (no restart).
 3. Run the config check. If it fails: read the error, fix our file, re-run. Up to 2 attempts.
    If still failing: restore the backup, reload, and report the exact error.
 4. Reload templates, scripts and automations. Wait 60 seconds.
@@ -67,8 +71,8 @@ Everything else: just do it.
    `python3 tools/deploy_today.py`  (today card -> view `today`)
    `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    `python3 tools/deploy_today.py --card dashboards/family-flow-card.yaml --view flow --title Overblik`  (flow card -> view `flow`)
-   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3`
-   (DEV `Væg`/wall: 3 columns instead of 4 so column 1 is wider and its text bigger; the day card has no padding.)
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3 --theme family-wall`
+   (DEV `Væg`/wall: 3 columns, view theme `family-wall` = 8px gaps between sections instead of 32px, day card without padding.)
    (stack card -> view `wall`: a copy of `tomorrow` where section 1 is replaced by the stack card; sections 2 and 3 stay as in `tomorrow`. THIS is the layout the user wants.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
