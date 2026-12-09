@@ -37,7 +37,8 @@ The user wants fast iteration with very little interaction. Being too careful is
 ## Ask FIRST only for these
 
 1. Restarting Home Assistant. Use reload services only. A restart is the one thing to ask for.
-2. Touching any dashboard other than `dev-dashboard` (production, `family-today`, the tablet's start page).
+2. Touching any dashboard other than `dev-dashboard` (production, `family-today`, the tablet's start page),
+   except step 6b, which the user approved.
 3. Changing or deleting anything not created from this repo: other automations, scripts, integrations, devices.
 4. Anything physical or security related (locks, alarms, cameras, garage, heating).
 5. Committing a token, password or `secrets.yaml` to the repo. Never. (Exception: if the user gives you a GitHub token in chat,
@@ -66,7 +67,7 @@ Everything else: just do it.
    `python3 tools/deploy_today.py`  (today card -> view `today`)
    `python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge`  (row card -> view `row`)
    `python3 tools/deploy_today.py --card dashboards/family-flow-card.yaml --view flow --title Overblik`  (flow card -> view `flow`)
-   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow`
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3`
    (stack card -> view `wall`: a copy of `tomorrow` where section 1 is replaced by the stack card; sections 2 and 3 stay as in `tomorrow`. THIS is the layout the user wants.)
    It renders the card through HA, writes `debug/card_today.md` + `debug/card_today.svg`, creates or replaces the
    panel view `today` in `dev-dashboard` with exactly that card, reads it back and verifies it. Each run must end with
@@ -74,6 +75,12 @@ Everything else: just do it.
    put the full output in `debug/deploy_error.txt`, commit, and report it. If it says there is no token, say so in your
    report: the user will give you a Home Assistant token to save in `~/.ha_token`. Do NOT deploy by hand with `hab`.
    Leave the `tomorrow` view as the user arranged it. Do not rebuild it.
+6b. **Production (approved by the user 2026-12-09):** the wall now lives in the Overview dashboard (`lovelace`, view `wall`).
+   After the DEV `wall` deploy above prints OK, run:
+   `python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --max-columns 3 --dashboard lovelace`
+   It replaces ONLY section 1 (the day card) of the production view, sets `max_columns: 3` (3 sections, no empty 4th
+   column, so column 1 is wider and its text bigger) and removes the card's padding. Sections 2 and 3 are not touched.
+   Then export the production view again to `dashboards/overview-production-wall-view.json` so the repo matches.
 7. **Find the old AI briefing card.** The user saw an old text card titled with the date, AI chips like
    "15:00 · 5° · regn Let jakke...", a "Husk:" line and "Opdateret dd/mm kl. hh:mm" (it reads `sensor.family_overview`).
    Search ALL dashboards (`.storage/lovelace*`) for `family_overview` and list dashboard + view path in

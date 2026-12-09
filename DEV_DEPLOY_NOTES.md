@@ -142,3 +142,11 @@
 - `script.family_day_husk_generate` ran via pinned `ai_task.openai_ai_task`; completed, `sensor.family_day_husk` = `[]`. Saved `debug/husk.json`.
 - Deploy (all OK, `~/.ha_token`, http://homeassistant:8123): `today`=today-v3 verified, `row`=row-v2 verified, `flow`=flow-v1 verified, `wall`=stack-v2 verified (`--wall-from tomorrow`, first section replaced only). Renders in `debug/card_*.{md,svg}`; output in `debug/deploy_error.txt`.
 - `family_overview`: none found in dev-dashboard. `tomorrow` untouched (sections [2,2,3]); `wall` [1,2,3]. overview2 empty.
+
+## 2026-12-09 Claude (wider column 1)
+- Cause of the gaps: the wall view has `max_columns: 4` but only 3 sections, so HA reserves an empty 4th column.
+  `--max-columns 3` makes the 3 sections share the full width: column 1 goes from ~300 to ~400 px, and since the day
+  card is an SVG scaled to its width, all its text grows by ~1/3. The day card also loses its Markdown padding (card_mod).
+- `tools/deploy_today.py`: new `--max-columns`; `--wall-from wall --dashboard lovelace` updates production in place.
+- Card height: H=760 in the stack card fits a ~400 px wide column on the 1280x800 tablet with HA's top bar. If the
+  bottom is cut off, lower H (e.g. 720); if there is space left, raise it.

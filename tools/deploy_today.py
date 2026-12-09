@@ -7,7 +7,9 @@ Standard library only (no pip installs needed). Run from anywhere:
     python3 tools/deploy_today.py --dry-run       # only render the card and save debug files
     python3 tools/deploy_today.py --dashboard X   # another dashboard (url_path)
     python3 tools/deploy_today.py --card dashboards/family-row-card.yaml --view row --title Uge
-    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow
+    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from tomorrow --max-columns 3
+    python3 tools/deploy_today.py --card dashboards/family-stack-card.yaml --view wall --title Væg --wall-from wall --max-columns 3 --dashboard lovelace
+        (production: replaces only section 1 of the existing Overview 'wall' view and sets 3 columns)
         (copies view 'tomorrow' to 'wall' and puts the card as the only card of its FIRST section;
          the other sections stay exactly as in 'tomorrow'. 'tomorrow' itself is not changed.)
 
@@ -216,6 +218,7 @@ def main():
     ap.add_argument('--view', default='today')
     ap.add_argument('--title', default='I dag')
     ap.add_argument('--wall-from', default=None)
+    ap.add_argument('--max-columns', type=int, default=None)
     a = ap.parse_args()
 
     card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
@@ -261,7 +264,11 @@ def main():
         view = json.loads(json.dumps(srcv))
         view['path'], view['title'] = a.view, a.title
         view.pop('icon', None)
-        view['sections'][0]['cards'] = [dict(card_obj, grid_options={'columns': 'full'})]
+        view['sections'][0]['cards'] = [dict(card_obj, grid_options={'columns': 'full'}, card_mod={'style':
+            'ha-card { background: none; box-shadow: none; border: none; }\n'
+            'ha-markdown { padding: 0 !important; }'})]
+        if a.max_columns:
+            view['max_columns'] = a.max_columns
     else:
         view = dict(VIEW, cards=[card_obj])
     idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)
@@ -277,6 +284,7 @@ def main():
     v = next((v for v in back.get('views', []) if v.get('path') == VIEW['path']), None)
     if a.wall_from:
         ok = bool(v) and v.get('sections') and v['sections'][0].get('cards', [{}])[0].get('content') == content
+        ok = ok and (not a.max_columns or v.get('max_columns') == a.max_columns)
     else:
         ok = bool(v) and v.get('type') == 'panel' and len(v.get('cards', [])) == 1 and v['cards'][0].get('content') == content
     if not ok:
