@@ -189,3 +189,11 @@
 - Data OK: hourly 48, daily 6, calendar 6, trash 1, model 5 dage (state 2026-12-09 22:03). `script.family_day_husk_generate` kørt -> `sensor.family_day_husk` husk=[] (2026-12-09T21:04:00+00:00). Debug: `debug/model.json`, `debug/husk.json`.
 - Deploy dev-dashboard (http://homeassistant.local:8123): today=today-v3 OK, row=row-v2 OK, flow=flow-v1 OK, wall=stack-v2 OK (`--wall-from wall --base-file dashboards/overview-production-wall-view.json --max-columns 3 --theme family-wall`; sections 2+ synced from production export because changed). `tomorrow` urørt.
 - `family_overview` søgning: ingen fund i `/homeassistant/.storage/lovelace*` (`debug/old_cards.md`).
+
+## 2026-12-09 Claude (Aula "mark as read" never worked)
+- Cause: the tap_action sits on Markdown cards, and HA's Markdown card does not support tap actions at all.
+- Fix (DEV wall only): `dashboards/aula-section.json` merges each child's status card and message into one
+  `custom:mushroom-template-card` (multiline message, blue `mdi:email-alert` badge while unread). Tap: confirmation
+  "Markér <barn>s Aula-besked som læst?" then `input_text.set_value` = "". Hold: more-info.
+- Applied by `--fix-aula` only while the broken Markdown pattern exists, so later manual edits are kept.
+- Not built: tracking WHICH parent read it (the wall tablet has one shared login). Clearing counts as read by either.

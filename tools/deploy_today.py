@@ -224,6 +224,7 @@ def main():
     ap.add_argument('--max-columns', type=int, default=None)
     ap.add_argument('--theme', default=None)
     ap.add_argument('--base-file', default=None)
+    ap.add_argument('--fix-aula', default=None)
     a = ap.parse_args()
 
     card = a.card if os.path.isabs(a.card) else os.path.join(REPO, a.card)
@@ -292,6 +293,17 @@ def main():
             view['max_columns'] = a.max_columns
         if a.theme:
             view['theme'] = a.theme
+        # --fix-aula FILE: the Aula section used Markdown cards with tap_action, which HA ignores (Markdown cards are
+        # not tappable). Replace that section with the tappable cards in FILE, but only while the broken pattern is
+        # there, so later manual edits by the user are never overwritten.
+        if a.fix_aula:
+            fixed = json.load(open(a.fix_aula if os.path.isabs(a.fix_aula) else os.path.join(REPO, a.fix_aula), encoding='utf-8'))
+            for i, sec in enumerate(view.get('sections', [])):
+                broken = any(c.get('type') == 'vertical-stack' and any(x.get('type') == 'markdown' and 'tap_action' in x
+                             and 'aula_summary' in json.dumps(x) for x in c.get('cards', [])) for c in sec.get('cards', []))
+                if broken:
+                    view['sections'][i] = fixed
+                    print('Aula section %d replaced with tappable cards' % (i + 1))
     else:
         view = dict(VIEW, cards=[card_obj])
     idx = next((i for i, v in enumerate(views) if v.get('path') == VIEW['path']), None)

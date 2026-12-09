@@ -1,0 +1,86 @@
+{
+ "type": "grid",
+ "cards": [
+  {
+   "type": "custom:mushroom-template-card",
+   "entity": "sensor.klarup_skole_william",
+   "icon": "mdi:school",
+   "icon_color": "{% if is_state('sensor.klarup_skole_william', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+   "primary": "William{% if states('sensor.klarup_skole_william') not in ['unknown', 'unavailable'] %} - {{ states('sensor.klarup_skole_william') }}{% endif %}",
+   "secondary": "{{ states('input_text.aula_summary_william') | trim if states('input_text.aula_summary_william') not in ['unknown', 'unavailable'] else '' }}",
+   "multiline_secondary": true,
+   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_william') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+   "badge_color": "blue",
+   "tap_action": {
+    "action": "call-service",
+    "service": "input_text.set_value",
+    "target": {
+     "entity_id": "input_text.aula_summary_william"
+    },
+    "data": {
+     "value": ""
+    },
+    "confirmation": {
+     "text": "Markér Williams Aula-besked som læst?"
+    }
+   },
+   "hold_action": {
+    "action": "more-info"
+   }
+  },
+  {
+   "type": "custom:mushroom-template-card",
+   "entity": "sensor.daginstitutionen_hellebaelle_valde",
+   "icon": "mdi:toy-brick",
+   "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_valde', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+   "primary": "Valde{% if states('sensor.daginstitutionen_hellebaelle_valde') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_valde') }}{% endif %}",
+   "secondary": "{{ states('input_text.aula_summary_valde') | trim if states('input_text.aula_summary_valde') not in ['unknown', 'unavailable'] else '' }}",
+   "multiline_secondary": true,
+   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_valde') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+   "badge_color": "blue",
+   "tap_action": {
+    "action": "call-service",
+    "service": "input_text.set_value",
+    "target": {
+     "entity_id": "input_text.aula_summary_valde"
+    },
+    "data": {
+     "value": ""
+    },
+    "confirmation": {
+     "text": "Markér Valdes Aula-besked som læst?"
+    }
+   },
+   "hold_action": {
+    "action": "more-info"
+   }
+  },
+  {
+   "type": "custom:mushroom-template-card",
+   "entity": "sensor.daginstitutionen_hellebaelle_lilli",
+   "icon": "mdi:toy-brick",
+   "icon_color": "{% if is_state('sensor.daginstitutionen_hellebaelle_lilli', 'Ferie/Fri') %}orange{% else %}green{% endif %}",
+   "primary": "Lilli{% if states('sensor.daginstitutionen_hellebaelle_lilli') not in ['unknown', 'unavailable'] %} - {{ states('sensor.daginstitutionen_hellebaelle_lilli') }}{% endif %}",
+   "secondary": "{{ states('input_text.aula_summary_lilli') | trim if states('input_text.aula_summary_lilli') not in ['unknown', 'unavailable'] else '' }}",
+   "multiline_secondary": true,
+   "badge_icon": "{{ 'mdi:email-alert' if (states('input_text.aula_summary_lilli') | trim) not in ['', 'unknown', 'unavailable'] else '' }}",
+   "badge_color": "blue",
+   "tap_action": {
+    "action": "call-service",
+    "service": "input_text.set_value",
+    "target": {
+     "entity_id": "input_text.aula_summary_lilli"
+    },
+    "data": {
+     "value": ""
+    },
+    "confirmation": {
+     "text": "Markér Lillis Aula-besked som læst?"
+    }
+   },
+   "hold_action": {
+    "action": "more-info"
+   }
+  }
+ ]
+}
